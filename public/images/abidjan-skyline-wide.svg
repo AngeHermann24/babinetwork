@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 540" preserveAspectRatio="xMidYMax slice">
+  <title>Abidjan : le Plateau, la lagune Ébrié et le pont à haubans au coucher du soleil</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F3F6FA"/>
+      <stop offset="0.38" stop-color="#F6EEE4"/>
+      <stop offset="0.62" stop-color="#F7DDB6"/>
+      <stop offset="0.72" stop-color="#F2C98F"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.68" cy="0.66" r="0.42">
+      <stop offset="0" stop-color="#FFF4D6" stop-opacity="1"/>
+      <stop offset="0.35" stop-color="#FBD995" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#F7DDB6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C8B79C"/>
+      <stop offset="0.25" stop-color="#D9C7A6"/>
+      <stop offset="0.6" stop-color="#C6CCD2"/>
+      <stop offset="1" stop-color="#DCE1E6"/>
+    </linearGradient>
+    <linearGradient id="tower" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5E6E88"/>
+      <stop offset="0.55" stop-color="#76869F"/>
+      <stop offset="1" stop-color="#55647D"/>
+    </linearGradient>
+    <linearGradient id="tower2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8592A6"/>
+      <stop offset="1" stop-color="#6C7A91"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9FB2C9"/>
+      <stop offset="1" stop-color="#6F8099"/>
+    </linearGradient>
+    <linearGradient id="reflect" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6E7F99" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#6E7F99" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="tower3" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8D9AB0"/>
+      <stop offset="1" stop-color="#76849B"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Ciel -->
+  <rect width="1560" height="540" fill="url(#sky)"/>
+  <rect width="1560" height="540" fill="url(#sun)"/>
+
+  <!-- Nuages légers -->
+  <g fill="#FFFFFF" opacity="0.55">
+    <ellipse cx="120" cy="250" rx="110" ry="9"/>
+    <ellipse cx="540" cy="232" rx="140" ry="8"/>
+    <ellipse cx="420" cy="275" rx="90" ry="6"/>
+    <ellipse cx="1150" cy="238" rx="150" ry="8"/>
+    <ellipse cx="1420" cy="265" rx="100" ry="6"/>
+  </g>
+
+  <!-- Arrière-plan lointain -->
+  <g fill="#B7C0CD" opacity="0.8">
+    <rect x="480" y="330" width="40" height="45"/>
+    <rect x="522" y="318" width="26" height="57"/>
+    <rect x="560" y="335" width="34" height="40"/>
+    <rect x="610" y="322" width="30" height="53"/>
+    <rect x="1190" y="330" width="40" height="45"/>
+    <rect x="1240" y="318" width="26" height="57"/>
+    <rect x="1480" y="330" width="46" height="45"/>
+  </g>
+
+  <!-- Le Plateau -->
+  <g transform="translate(400 0)">
+    <rect x="300" y="300" width="34" height="76" fill="url(#tower2)"/>
+    <rect x="338" y="282" width="30" height="94" fill="url(#tower)"/>
+    <rect x="372" y="312" width="42" height="64" fill="url(#tower2)"/>
+    <path d="M418 376V318l26-26 26 26v58Z" fill="#7C8AA0"/>
+    <path d="M444 292l26 26v58h-26Z" fill="#6A7891"/>
+    <rect x="474" y="268" width="28" height="108" fill="url(#glass)"/>
+    <rect x="506" y="296" width="38" height="80" fill="url(#tower)"/>
+    <rect x="642" y="148" width="40" height="228" fill="url(#tower)"/>
+    <rect x="652" y="128" width="20" height="22" fill="#5E6E88"/>
+    <rect x="660" y="96" width="4" height="34" fill="#5E6E88"/>
+    <rect x="548" y="232" width="34" height="144" fill="url(#glass)"/>
+    <rect x="586" y="212" width="46" height="164" fill="url(#tower)"/>
+    <path d="M586 212l23-14 23 14Z" fill="#55647D"/>
+    <rect x="688" y="252" width="36" height="124" fill="url(#tower2)"/>
+    <rect x="728" y="286" width="52" height="90" fill="url(#glass)"/>
+    <g stroke="#E8EEF5" stroke-opacity="0.35" stroke-width="1.5">
+      <path d="M478 280v94M486 280v94M494 280v94"/>
+      <path d="M552 244v130M560 244v130M568 244v130M576 244v130"/>
+      <path d="M646 160h32M646 172h32M646 184h32M646 196h32M646 208h32M646 220h32M646 232h32M646 244h32M646 256h32M646 268h32M646 280h32M646 292h32M646 304h32M646 316h32M646 328h32M646 340h32M646 352h32"/>
+      <path d="M590 226h38M590 240h38M590 254h38M590 268h38M590 282h38M590 296h38M590 310h38M590 324h38M590 338h38M590 352h38"/>
+      <path d="M692 266h28M692 282h28M692 298h28M692 314h28M692 330h28M692 346h28"/>
+      <path d="M732 300v74M744 300v74M756 300v74M768 300v74"/>
+      <path d="M342 296h22M342 312h22M342 328h22M342 344h22M342 360h22"/>
+    </g>
+  </g>
+
+  <!-- Immeubles à droite -->
+  <g>
+    <rect x="1196" y="296" width="42" height="80" fill="url(#tower2)"/>
+    <rect x="1244" y="252" width="32" height="124" fill="url(#tower3)"/>
+    <rect x="1284" y="212" width="44" height="164" fill="url(#tower)"/>
+    <path d="M1284 212l22-13 22 13Z" fill="#55647D"/>
+    <rect x="1336" y="268" width="34" height="108" fill="url(#glass)"/>
+    <rect x="1408" y="242" width="40" height="134" fill="url(#tower)"/>
+    <rect x="1456" y="300" width="48" height="76" fill="url(#tower3)"/>
+    <rect x="1520" y="332" width="40" height="44" fill="url(#tower2)"/>
+    <g stroke="#E8EEF5" stroke-opacity="0.35" stroke-width="1.5">
+      <path d="M1288 226h36M1288 240h36M1288 254h36M1288 268h36M1288 282h36M1288 296h36M1288 310h36M1288 324h36M1288 338h36M1288 352h36"/>
+      <path d="M1412 256v118M1422 256v118M1432 256v118M1442 256v118"/>
+      <path d="M1340 282v92M1350 282v92M1360 282v92"/>
+    </g>
+  </g>
+
+  <!-- Rive arborée -->
+  <path d="M0 378c30-8 60-6 90-2s70-8 110-6 60 8 100 4 80-8 120-4 70 6 110 2 80-6 120-2 80 4 130 0 80-8 130-4 70 6 120 2 90-8 140-3 70 7 130 1v12H0Z" fill="#56664E"/>
+  <path d="M0 384h1560v6H0Z" fill="#46553F"/>
+
+  <!-- Lagune -->
+  <rect x="0" y="388" width="1560" height="152" fill="url(#water)"/>
+
+  <!-- Reflets des tours -->
+  <g fill="url(#reflect)" transform="translate(400 0)">
+    <rect x="642" y="392" width="40" height="120"/>
+    <rect x="586" y="392" width="46" height="96"/>
+    <rect x="548" y="392" width="34" height="84"/>
+    <rect x="474" y="392" width="28" height="70"/>
+    <rect x="338" y="392" width="30" height="56"/>
+  </g>
+  <g fill="url(#reflect)">
+    <rect x="1284" y="392" width="44" height="90"/>
+    <rect x="1408" y="392" width="40" height="80"/>
+    <rect x="1244" y="392" width="32" height="70"/>
+  </g>
+
+  <!-- Reflet doré du soleil -->
+  <g fill="#FFE6AE" opacity="0.8" transform="translate(500 0)">
+    <rect x="470" y="404" width="120" height="3" rx="1.5"/>
+    <rect x="440" y="420" width="180" height="3" rx="1.5"/>
+    <rect x="490" y="436" width="90" height="2.5" rx="1.25"/>
+    <rect x="420" y="454" width="210" height="2.5" rx="1.25"/>
+    <rect x="470" y="474" width="120" height="2" rx="1"/>
+  </g>
+  <g fill="#FFFFFF" opacity="0.35">
+    <rect x="60" y="430" width="140" height="2" rx="1"/>
+    <rect x="120" y="470" width="180" height="2" rx="1"/>
+    <rect x="30" y="505" width="120" height="2" rx="1"/>
+    <rect x="560" y="450" width="160" height="2" rx="1"/>
+    <rect x="640" y="495" width="110" height="2" rx="1"/>
+    <rect x="1200" y="430" width="150" height="2" rx="1"/>
+    <rect x="1350" y="480" width="170" height="2" rx="1"/>
+    <rect x="1180" y="510" width="90" height="2" rx="1"/>
+  </g>
+
+  <!-- Pont à haubans -->
+  <g>
+    <g stroke="#3F4C63" stroke-width="1.6" fill="none" opacity="0.9">
+      <path d="M150 178L20 354M150 186L46 354M150 194L72 354M150 202L98 354M150 210L122 354"/>
+      <path d="M150 178L280 354M150 186L254 354M150 194L228 354M150 202L202 354M150 210L178 354"/>
+    </g>
+    <path d="M146 150h8l26 222h-8L150 176l-22 196h-8Z" fill="#3B475D"/>
+    <rect x="132" y="300" width="36" height="5" fill="#3B475D"/>
+    <path d="M0 352h420l-6 10H0Z" fill="#4A566C"/>
+    <path d="M0 362h414v4H0Z" fill="#2F3A4E"/>
+    <g fill="#4A566C">
+      <rect x="40" y="366" width="7" height="30"/>
+      <rect x="240" y="366" width="7" height="30"/>
+      <rect x="330" y="366" width="7" height="28"/>
+    </g>
+    <g opacity="0.25" stroke="#3B475D" stroke-width="3">
+      <path d="M150 400v90M0 396h410"/>
+    </g>
+  </g>
+</svg>
