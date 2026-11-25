@@ -61,7 +61,7 @@ export function Header() {
             L’agenda networking
           </h1>
           <p className="mt-2 text-[16px] text-ink-muted lg:text-[18px]">Abidjan • Prochains événements</p>
-          <JoinButton className="mt-5 h-12 px-7 text-[16px]" />
+          <JoinButton className="mt-5 h-12 px-7 text-[16px]" side="top" />
         </div>
       </div>
     </header>

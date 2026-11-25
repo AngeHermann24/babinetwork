@@ -6,8 +6,8 @@ import type { PublicEvent } from '@/types';
 export const PUBLIC_EVENT_COLUMNS =
   'id, title, slug, description, start_at, end_at, location_name, location_address, city, registration_url, cover_image_url, category, organizer:organizers(id, name, logo_url)';
 
-/** Sans Supabase configuré : données de démo en développement, rien en production. */
-const fallbackEvents = () => (process.env.NODE_ENV === 'development' ? getDemoEvents() : []);
+/** Sans Supabase configuré : données de démo (dev et déploiements de démonstration). */
+const fallbackEvents = () => getDemoEvents();
 
 /** Événements publiés et non terminés, triés par date de début croissante. */
 export async function getUpcomingEvents(): Promise<PublicEvent[]> {

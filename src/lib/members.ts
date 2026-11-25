@@ -5,8 +5,8 @@ import type { PublicMember } from '@/types';
 
 const PUBLIC_MEMBER_COLUMNS = 'id, full_name, role_title, company, bio, photo_url, linkedin_url';
 
-/** Sans Supabase configuré : données de démo en développement, rien en production. */
-const fallbackMembers = () => (process.env.NODE_ENV === 'development' ? getDemoMembers() : []);
+/** Sans Supabase configuré : données de démo (dev et déploiements de démonstration). */
+const fallbackMembers = () => getDemoMembers();
 
 /** Fiches membres visibles et non bloquées, triées par nom. */
 export async function getPublicMembers(limit?: number): Promise<PublicMember[]> {

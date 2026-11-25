@@ -1,10 +1,10 @@
 # AGENTS.md
 
 ## Commandes
-- `npm run dev` — serveur local (http://localhost:3000). Sans env Supabase : données de démo (`src/lib/demo-events.ts`), dev uniquement.
+- `npm run dev` — serveur local (http://localhost:3000). Sans env Supabase : données de démo (`src/lib/demo-events.ts`, `src/lib/demo-members.ts`), y compris en production.
 - `npm run typecheck` — `tsc --noEmit`
 - `npm run lint` — ESLint (`next/core-web-vitals`)
-- `npm run build` — build de production (passe sans variables Supabase : listes vides)
+- `npm run build` — build de production
 
 ## Conventions
 - Textes UI 100 % en français, apostrophes typographiques (’) dans les libellés visibles.

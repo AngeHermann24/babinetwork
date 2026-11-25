@@ -29,7 +29,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
               Annuaire
             </Link>
             <MemberNavLink className="rounded-full px-4 py-2 text-[14px] font-semibold text-navy transition hover:bg-cream" />
-            <JoinButton className="h-10 px-5 text-[14px]" />
+            <JoinButton className="h-10 px-5 text-[14px]" align="end" />
           </div>
         </div>
       </nav>
@@ -38,7 +38,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
 
       <footer className="border-t border-gold/10 px-6 py-8 text-center text-[13px] text-ink-muted md:py-10">
         <Logo compact className="opacity-80" />
-        <p className="mt-2">L’agenda networking d’Abidjan</p>
+        <p className="mt-2">Ne manquez plus un événement de networking</p>
       </footer>
     </div>
   );
