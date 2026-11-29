@@ -1,11 +1,12 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Eye, EyeOff, LogIn } from 'lucide-react';
+import { Eye, EyeOff, LogIn, Mail } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
+import { OAuthButtons } from '@/components/OAuthButtons';
 import { Button } from '@/components/ui/Button';
 import { Field, Input } from '@/components/ui/Field';
 import { createClient } from '@/lib/supabase/client';
@@ -20,13 +21,17 @@ const translateAuthError = (message: string) => {
   return 'Connexion impossible pour le moment. Réessayez.';
 };
 
-export function LoginForm({ next, initialError }: { next: string; initialError?: string }) {
+export function LoginForm({ next, initialError, social = false }: { next: string; initialError?: string; social?: boolean }) {
   const router = useRouter();
   const [formError, setFormError] = useState(initialError);
   const [showPassword, setShowPassword] = useState(false);
+  const [magicSending, setMagicSending] = useState(false);
+  const [magicSent, setMagicSent] = useState(false);
   const {
     register,
     handleSubmit,
+    getValues,
+    trigger,
     formState: { errors, isSubmitting },
   } = useForm<LoginValues>({ resolver: zodResolver(loginSchema), defaultValues: { email: '', password: '' } });
 
@@ -40,6 +45,28 @@ export function LoginForm({ next, initialError }: { next: string; initialError?:
     }
     router.replace(next);
     router.refresh();
+  };
+
+  /** Connexion sans mot de passe : envoie un lien magique à l'adresse saisie. */
+  const sendMagicLink = async () => {
+    setFormError(undefined);
+    setMagicSent(false);
+    if (!(await trigger('email'))) return;
+    setMagicSending(true);
+    const supabase = createClient();
+    const { error } = await supabase.auth.signInWithOtp({
+      email: getValues('email'),
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
+        shouldCreateUser: true,
+      },
+    });
+    setMagicSending(false);
+    if (error) {
+      setFormError(translateAuthError(error.message));
+      return;
+    }
+    setMagicSent(true);
   };
 
   return (
@@ -77,6 +104,27 @@ export function LoginForm({ next, initialError }: { next: string; initialError?:
         {!isSubmitting && <LogIn className="h-5 w-5" aria-hidden="true" />}
         Se connecter
       </Button>
+      {social && (
+        <>
+          <Button
+            type="button"
+            variant="secondary"
+            size="lg"
+            className="w-full"
+            loading={magicSending}
+            onClick={sendMagicLink}
+          >
+            {!magicSending && <Mail className="h-5 w-5" aria-hidden="true" />}
+            Recevoir un lien de connexion par e-mail
+          </Button>
+          {magicSent && (
+            <p className="rounded-xl bg-green-50 p-3 text-[13px] font-medium text-green-800" role="status">
+              Lien envoyé à {getValues('email')} : cliquez dessus pour vous connecter. Pensez à vérifier les spams.
+            </p>
+          )}
+          <OAuthButtons next={next} onError={setFormError} />
+        </>
+      )}
     </form>
   );
 }

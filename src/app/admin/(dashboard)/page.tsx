@@ -7,37 +7,57 @@ import { StatsCards } from '@/components/admin/StatsCards';
 import { DateBadge } from '@/components/DateBadge';
 import { buttonClasses } from '@/components/ui/Button';
 import { requireStaff } from '@/lib/auth';
-import type { CalendarProvider, EventClickStat } from '@/types';
+import { getPrisma } from '@/lib/prisma';
+import type { EventClickStat } from '@/types';
 
 export const metadata: Metadata = { title: 'Tableau de bord' };
 
 export default async function DashboardPage({ searchParams }: { searchParams: { error?: string } }) {
-  const { supabase } = await requireStaff();
-  const now = new Date().toISOString();
+  await requireStaff();
+  const prisma = getPrisma();
+  if (!prisma) throw new Error('Base de données non configurée (DATABASE_URL).');
+  const now = new Date();
 
-  const countProvider = (provider: CalendarProvider) =>
-    supabase.from('calendar_clicks').select('id', { count: 'exact', head: true }).eq('provider', provider);
+  const [upcoming, drafts, calendarTotal, registrationTotal, google, apple, outlook, byCalendar, byRegistration] =
+    await Promise.all([
+      prisma.event.count({ where: { is_published: true, end_at: { gte: now } } }),
+      prisma.event.count({ where: { is_published: false, end_at: { gte: now } } }),
+      prisma.calendarClick.count(),
+      prisma.registrationClick.count(),
+      prisma.calendarClick.count({ where: { provider: 'google' } }),
+      prisma.calendarClick.count({ where: { provider: 'apple' } }),
+      prisma.calendarClick.count({ where: { provider: 'outlook' } }),
+      prisma.calendarClick.groupBy({ by: ['event_id'], _count: { _all: true } }),
+      prisma.registrationClick.groupBy({ by: ['event_id'], _count: { _all: true } }),
+    ]);
 
-  const [upcoming, drafts, calendarTotal, registrationTotal, google, apple, outlook, top] = await Promise.all([
-    supabase.from('events').select('id', { count: 'exact', head: true }).eq('is_published', true).gte('end_at', now),
-    supabase.from('events').select('id', { count: 'exact', head: true }).eq('is_published', false).gte('end_at', now),
-    supabase.from('calendar_clicks').select('id', { count: 'exact', head: true }),
-    supabase.from('registration_clicks').select('id', { count: 'exact', head: true }),
-    countProvider('google'),
-    countProvider('apple'),
-    countProvider('outlook'),
-    supabase.rpc('event_click_stats', { limit_count: 5 }),
-  ]);
+  const calendarByEvent = new Map(byCalendar.map((g) => [g.event_id, g._count._all]));
+  const registrationByEvent = new Map(byRegistration.map((g) => [g.event_id, g._count._all]));
+  const eventIds = [...new Set([...calendarByEvent.keys(), ...registrationByEvent.keys()])];
+  const topSource =
+    eventIds.length > 0
+      ? await prisma.event.findMany({
+          where: { id: { in: eventIds } },
+          select: { id: true, title: true, slug: true, start_at: true },
+        })
+      : [];
 
-  const failed = [upcoming, drafts, calendarTotal, registrationTotal, google, apple, outlook, top].find((r) => r.error);
-  if (failed?.error) throw new Error(failed.error.message);
-
-  const topEvents = ((top.data ?? []) as EventClickStat[]).map((e) => ({
-    ...e,
-    calendar_count: Number(e.calendar_count),
-    registration_count: Number(e.registration_count),
-    total: Number(e.total),
-  }));
+  const topEvents: EventClickStat[] = topSource
+    .map((e) => {
+      const calendar_count = calendarByEvent.get(e.id) ?? 0;
+      const registration_count = registrationByEvent.get(e.id) ?? 0;
+      return {
+        event_id: e.id,
+        title: e.title,
+        slug: e.slug,
+        start_at: e.start_at.toISOString(),
+        calendar_count,
+        registration_count,
+        total: calendar_count + registration_count,
+      };
+    })
+    .sort((a, b) => b.total - a.total || a.start_at.localeCompare(b.start_at))
+    .slice(0, 5);
   const hasActivity = topEvents.some((e) => e.total > 0);
 
   return (
@@ -60,10 +80,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
       )}
 
       <StatsCards
-        upcoming={upcoming.count ?? 0}
-        drafts={drafts.count ?? 0}
-        calendarAdds={calendarTotal.count ?? 0}
-        registrationClicks={registrationTotal.count ?? 0}
+        upcoming={upcoming}
+        drafts={drafts}
+        calendarAdds={calendarTotal}
+        registrationClicks={registrationTotal}
       />
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
@@ -72,7 +92,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
             Répartition des agendas
           </h2>
           <p className="mb-5 mt-0.5 text-[13px] text-ink-muted">Applications choisies par les visiteurs.</p>
-          <ProviderChart data={{ google: google.count ?? 0, apple: apple.count ?? 0, outlook: outlook.count ?? 0 }} />
+          <ProviderChart data={{ google, apple, outlook }} />
         </section>
 
         <section className="rounded-3xl bg-white p-5 shadow-card sm:p-6" aria-labelledby="top-title">

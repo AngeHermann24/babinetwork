@@ -1,7 +1,7 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
-import { Building2, CalendarDays, ExternalLink, LayoutDashboard, LogOut, Menu, Users, UsersRound, X } from 'lucide-react';
+import { Building2, CalendarDays, ExternalLink, LayoutDashboard, LogOut, Mail, Menu, Users, UsersRound, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -15,6 +15,7 @@ const NAV = [
   { href: '/admin/evenements', label: 'Événements', Icon: CalendarDays },
   { href: '/admin/organisateurs', label: 'Organisateurs', Icon: Building2 },
   { href: '/admin/membres', label: 'Membres', Icon: UsersRound },
+  { href: '/admin/newsletter', label: 'Newsletter', Icon: Mail },
   { href: '/admin/utilisateurs', label: 'Utilisateurs', Icon: Users, adminOnly: true },
 ];
 

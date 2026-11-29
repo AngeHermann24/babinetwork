@@ -151,14 +151,30 @@ language plpgsql
 security definer
 set search_path = public
 as $$
+declare
+  display_name text;
 begin
   insert into public.profiles (id, role)
   values (new.id, 'member')
   on conflict (id) do nothing;
 
-  if char_length(coalesce(new.raw_user_meta_data ->> 'full_name', '')) >= 2 then
-    insert into public.members (id, full_name)
-    values (new.id, new.raw_user_meta_data ->> 'full_name')
+  -- Nom fourni à l'inscription (full_name) ou par un provider OAuth (name),
+  -- photo éventuelle du provider (avatar_url / picture).
+  display_name := coalesce(
+    nullif(new.raw_user_meta_data ->> 'full_name', ''),
+    nullif(new.raw_user_meta_data ->> 'name', '')
+  );
+
+  if char_length(coalesce(display_name, '')) >= 2 then
+    insert into public.members (id, full_name, photo_url)
+    values (
+      new.id,
+      display_name,
+      coalesce(
+        nullif(new.raw_user_meta_data ->> 'avatar_url', ''),
+        nullif(new.raw_user_meta_data ->> 'picture', '')
+      )
+    )
     on conflict (id) do nothing;
   end if;
 
@@ -400,3 +416,32 @@ drop policy if exists "member_photos_delete_own" on storage.objects;
 create policy "member_photos_delete_own" on storage.objects
   for delete to authenticated
   using (bucket_id = 'member-photos' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_staff()));
+
+/* --------------------------------- Newsletter --------------------------------- */
+
+-- Inscriptions à la newsletter : insertion publique, lecture réservée au staff (service_role).
+create table if not exists public.newsletter_subscribers (
+  id uuid primary key default gen_random_uuid(),
+  email text not null unique,
+  created_at timestamptz not null default now()
+);
+
+alter table public.newsletter_subscribers enable row level security;
+
+drop policy if exists "newsletter_insert_public" on public.newsletter_subscribers;
+create policy "newsletter_insert_public" on public.newsletter_subscribers
+  for insert to anon, authenticated with check (true);
+
+-- Enrichissement : nom et entreprise de l'inscrit (utiles pour les communications).
+alter table public.newsletter_subscribers
+  add column if not exists full_name text,
+  add column if not exists company text;
+
+-- Le staff consulte et gère les inscriptions (le public ne lit rien).
+drop policy if exists "newsletter_select_staff" on public.newsletter_subscribers;
+create policy "newsletter_select_staff" on public.newsletter_subscribers
+  for select to authenticated using (public.is_staff());
+
+drop policy if exists "newsletter_delete_staff" on public.newsletter_subscribers;
+create policy "newsletter_delete_staff" on public.newsletter_subscribers
+  for delete to authenticated using (public.is_staff());

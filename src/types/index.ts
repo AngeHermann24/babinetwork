@@ -81,6 +81,14 @@ export interface EventClickStat {
   total: number;
 }
 
+export interface NewsletterSubscriber {
+  id: string;
+  email: string;
+  full_name: string | null;
+  company: string | null;
+  created_at: string;
+}
+
 export type ActionResult<T = undefined> =
   | ({ ok: true } & (T extends undefined ? object : { data: T }))
   | { ok: false; error: string; fieldErrors?: Record<string, string> };

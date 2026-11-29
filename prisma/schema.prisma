@@ -1,0 +1,108 @@
+// Babi network — schéma Prisma (miroir de supabase/schema.sql).
+// DATABASE_URL : connexion pooler Supabase (port 6543) — requêtes applicatives.
+// DIRECT_URL   : connexion directe (port 5432) — db pull / migrations.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Organizer {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name       String
+  logo_url   String?
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  events     Event[]
+
+  @@map("organizers")
+}
+
+model Event {
+  id                String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title             String
+  slug              String              @unique
+  description       String?
+  start_at          DateTime            @db.Timestamptz(6)
+  end_at            DateTime            @db.Timestamptz(6)
+  location_name     String
+  location_address  String?
+  city              String              @default("Abidjan")
+  organizer_id      String?             @db.Uuid
+  registration_url  String?
+  cover_image_url   String?
+  category          String?
+  is_published      Boolean             @default(false)
+  is_featured       Boolean             @default(false)
+  created_at        DateTime            @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime            @default(now()) @updatedAt @db.Timestamptz(6)
+  organizer         Organizer?          @relation(fields: [organizer_id], references: [id], onDelete: SetNull)
+  calendar_clicks   CalendarClick[]
+  registration_clicks RegistrationClick[]
+
+  @@index([is_published, start_at], map: "events_published_start_idx")
+  @@index([organizer_id], map: "events_organizer_idx")
+  @@map("events")
+}
+
+model CalendarClick {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  event_id   String   @db.Uuid
+  provider   String
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  event      Event    @relation(fields: [event_id], references: [id], onDelete: Cascade)
+
+  @@index([event_id], map: "calendar_clicks_event_idx")
+  @@map("calendar_clicks")
+}
+
+model RegistrationClick {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  event_id   String   @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  event      Event    @relation(fields: [event_id], references: [id], onDelete: Cascade)
+
+  @@index([event_id], map: "registration_clicks_event_idx")
+  @@map("registration_clicks")
+}
+
+// Rôle back-office/annuaire : la clé référence auth.users (gérée par Supabase Auth).
+model Profile {
+  id         String   @id @db.Uuid
+  role       String   @default("editor")
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("profiles")
+}
+
+// Fiche de l'annuaire : la clé référence auth.users (gérée par Supabase Auth).
+model Member {
+  id           String   @id @db.Uuid
+  full_name    String
+  role_title   String?
+  company      String?
+  bio          String?
+  photo_url    String?
+  linkedin_url String?
+  is_visible   Boolean  @default(false)
+  is_blocked   Boolean  @default(false)
+  created_at   DateTime @default(now()) @db.Timestamptz(6)
+  updated_at   DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  @@index([is_visible, is_blocked, full_name], map: "members_directory_idx")
+  @@map("members")
+}
+
+model NewsletterSubscriber {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email      String   @unique
+  full_name  String?
+  company    String?
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("newsletter_subscribers")
+}

@@ -14,7 +14,7 @@ export default function SignupPage() {
           Supabase n’est pas configuré : renseignez NEXT_PUBLIC_SUPABASE_URL et NEXT_PUBLIC_SUPABASE_ANON_KEY (voir README).
         </p>
       )}
-      <SignupForm />
+      <SignupForm social />
       <p className="mt-6 text-center text-[13px] text-ink-muted">
         Déjà inscrit ?{' '}
         <Link href="/connexion" className="font-semibold text-navy underline decoration-gold/60 underline-offset-4">

@@ -5,6 +5,7 @@ import { CheckCircle2, Eye, EyeOff, UserRoundPlus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { OAuthButtons } from '@/components/OAuthButtons';
 import { Button } from '@/components/ui/Button';
 import { Field, Input } from '@/components/ui/Field';
 import { createClient } from '@/lib/supabase/client';
@@ -17,7 +18,7 @@ const translateSignupError = (message: string) => {
   return 'Inscription impossible pour le moment. Réessayez.';
 };
 
-export function SignupForm() {
+export function SignupForm({ social = false }: { social?: boolean }) {
   const router = useRouter();
   const [formError, setFormError] = useState<string>();
   const [done, setDone] = useState(false);
@@ -107,6 +108,7 @@ export function SignupForm() {
         {!isSubmitting && <UserRoundPlus className="h-5 w-5" aria-hidden="true" />}
         Créer mon compte
       </Button>
+      {social && <OAuthButtons next="/espace" onError={setFormError} />}
     </form>
   );
 }

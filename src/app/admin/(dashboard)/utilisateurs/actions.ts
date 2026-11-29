@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { FORBIDDEN_ADMIN, UNAUTHORIZED, getCurrentStaff, type StaffSession } from '@/lib/auth';
 import { SITE_URL } from '@/lib/env';
+import { getPrisma } from '@/lib/prisma';
 import { dbErrorMessage } from '@/lib/revalidate';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { fieldErrorsFrom, inviteSchema, roleSchema, uuidSchema } from '@/lib/validation';
@@ -49,10 +50,17 @@ export async function inviteUser(input: { email: string; role: Role }): Promise<
     };
   }
 
-  const { error: profileError } = await admin
-    .from('profiles')
-    .upsert({ id: data.user.id, role: parsed.data.role }, { onConflict: 'id' });
-  if (profileError) return { ok: false, error: dbErrorMessage(profileError) };
+  const prisma = getPrisma();
+  if (!prisma) return { ok: false, error: 'Base de données non configurée (DATABASE_URL).' };
+  try {
+    await prisma.profile.upsert({
+      where: { id: data.user.id },
+      create: { id: data.user.id, role: parsed.data.role },
+      update: { role: parsed.data.role },
+    });
+  } catch (error) {
+    return { ok: false, error: dbErrorMessage(error as { code?: string; message: string }) };
+  }
 
   revalidatePath('/admin/utilisateurs');
   return { ok: true };
@@ -68,10 +76,13 @@ export async function updateUserRole(userId: string, role: Role): Promise<Action
     return { ok: false, error: 'Vous ne pouvez pas modifier votre propre rôle.' };
   }
 
-  const admin = createAdminClient();
-  const client = admin ?? guard.staff.supabase;
-  const { error } = await client.from('profiles').upsert({ id: userId, role }, { onConflict: 'id' });
-  if (error) return { ok: false, error: dbErrorMessage(error) };
+  const prisma = getPrisma();
+  if (!prisma) return { ok: false, error: 'Base de données non configurée (DATABASE_URL).' };
+  try {
+    await prisma.profile.upsert({ where: { id: userId }, create: { id: userId, role }, update: { role } });
+  } catch (error) {
+    return { ok: false, error: dbErrorMessage(error as { code?: string; message: string }) };
+  }
 
   revalidatePath('/admin/utilisateurs');
   return { ok: true };
@@ -85,8 +96,13 @@ export async function revokeAccess(userId: string): Promise<ActionResult> {
     return { ok: false, error: 'Vous ne pouvez pas retirer votre propre accès.' };
   }
 
-  const { error } = await guard.staff.supabase.from('profiles').delete().eq('id', userId);
-  if (error) return { ok: false, error: dbErrorMessage(error) };
+  const prisma = getPrisma();
+  if (!prisma) return { ok: false, error: 'Base de données non configurée (DATABASE_URL).' };
+  try {
+    await prisma.profile.delete({ where: { id: userId } });
+  } catch (error) {
+    return { ok: false, error: dbErrorMessage(error as { code?: string; message: string }) };
+  }
 
   revalidatePath('/admin/utilisateurs');
   return { ok: true };

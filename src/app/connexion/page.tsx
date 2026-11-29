@@ -14,7 +14,7 @@ export default function MemberLoginPage() {
           Supabase n’est pas configuré : renseignez NEXT_PUBLIC_SUPABASE_URL et NEXT_PUBLIC_SUPABASE_ANON_KEY (voir README).
         </p>
       )}
-      <LoginForm next="/espace" />
+      <LoginForm next="/espace" social />
       <p className="mt-6 text-center text-[13px] text-ink-muted">
         Pas encore de compte ?{' '}
         <Link href="/inscription" className="font-semibold text-navy underline decoration-gold/60 underline-offset-4">

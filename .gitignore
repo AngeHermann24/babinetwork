@@ -24,3 +24,4 @@ npm-debug.log*
 
 # typescript
 *.tsbuildinfo
+dev-server.log

@@ -1,5 +1,6 @@
 import { Clock, MapPin, UsersRound } from 'lucide-react';
 import Link from 'next/link';
+import { CoverLightbox } from '@/components/CoverLightbox';
 import { DateBadge } from '@/components/DateBadge';
 import { EventActions, EventActionsPreview } from '@/components/EventActions';
 import { formatTimeRange } from '@/lib/dates';
@@ -20,7 +21,7 @@ export function EventCard({ event, preview = false, className }: EventCardProps)
 
   return (
     <article
-      className={cn('flex flex-col rounded-3xl bg-white px-5 pb-5 pt-5 shadow-card', className)}
+      className={cn('relative flex flex-col rounded-3xl bg-white px-5 pb-5 pt-5 shadow-card', className)}
       aria-labelledby={preview ? undefined : `event-${event.id}-title`}
     >
       <div className="flex gap-4">
@@ -30,7 +31,10 @@ export function EventCard({ event, preview = false, className }: EventCardProps)
             {preview ? (
               event.title || 'Titre de l’événement'
             ) : (
-              <Link href={`/evenements/${event.slug}`} className="rounded-md hover:underline hover:decoration-gold/60 hover:underline-offset-4">
+              <Link
+                href={`/evenements/${event.slug}`}
+                className="rounded-md after:absolute after:inset-0 after:rounded-3xl hover:underline hover:decoration-gold/60 hover:underline-offset-4"
+              >
                 {event.title}
               </Link>
             )}
@@ -66,7 +70,9 @@ export function EventCard({ event, preview = false, className }: EventCardProps)
         <p className="mt-4 line-clamp-3 text-[14px] leading-[1.55] text-ink">{event.description}</p>
       )}
 
-      <div className="mt-auto pt-4">
+      {event.cover_image_url && <CoverLightbox src={event.cover_image_url} title={event.title} />}
+
+      <div className="relative z-10 mt-auto pt-4">
         {preview ? (
           <EventActionsPreview hasRegistration={Boolean(event.registration_url)} />
         ) : (

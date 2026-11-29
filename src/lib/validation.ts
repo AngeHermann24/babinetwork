@@ -176,6 +176,25 @@ export const signupSchema = z
 
 export type SignupValues = z.infer<typeof signupSchema>;
 
+/* --------------------------------- Newsletter --------------------------------- */
+
+export const newsletterSchema = z.object({
+  full_name: z
+    .string()
+    .trim()
+    .min(2, 'Le nom doit contenir au moins 2 caractères')
+    .max(120, 'Le nom ne doit pas dépasser 120 caractères'),
+  company: optionalText(120, 'Entreprise'),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(1, 'L’adresse e-mail est requise')
+    .email('Adresse e-mail invalide'),
+});
+
+export type NewsletterValues = z.infer<typeof newsletterSchema>;
+
 /** Convertit les erreurs zod en { champ: message } (premier message par champ). */
 export function fieldErrorsFrom(error: z.ZodError): Record<string, string> {
   const result: Record<string, string> = {};

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { requireAdmin } from '@/lib/auth';
+import { getPrisma } from '@/lib/prisma';
 import { createAdminClient } from '@/lib/supabase/admin';
 import type { Role } from '@/types';
 import { UsersManager, type ManagedUser } from './UsersManager';
@@ -8,11 +9,13 @@ import { UsersManager, type ManagedUser } from './UsersManager';
 export const metadata: Metadata = { title: 'Utilisateurs' };
 
 export default async function UsersPage() {
-  const { user: currentUser, supabase } = await requireAdmin();
+  const { user: currentUser } = await requireAdmin();
+  const prisma = getPrisma();
+  if (!prisma) throw new Error('Base de données non configurée (DATABASE_URL).');
   const admin = createAdminClient();
 
-  const { data: profiles } = await supabase.from('profiles').select('id, role, created_at');
-  const roles = new Map((profiles ?? []).map((p) => [p.id as string, p.role as Role]));
+  const profiles = await prisma.profile.findMany({ select: { id: true, role: true } });
+  const roles = new Map(profiles.map((p) => [p.id, p.role as Role]));
 
   let users: ManagedUser[] = [];
   if (admin) {

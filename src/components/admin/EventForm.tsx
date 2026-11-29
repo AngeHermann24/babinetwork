@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState, useTransition } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { saveEvent } from '@/app/admin/(dashboard)/evenements/actions';
 import { saveOrganizer } from '@/app/admin/(dashboard)/organisateurs/actions';
+import { AddressAutocomplete } from '@/components/admin/AddressAutocomplete';
 import { EventCard } from '@/components/EventCard';
 import { useToast } from '@/components/Toast';
 import { Button, buttonClasses } from '@/components/ui/Button';
@@ -222,8 +223,34 @@ export function EventForm({ event, organizers: initialOrganizers, defaultStart, 
             {(props) => <Input {...props} placeholder="Hôtel Sofitel Abidjan Cocody" {...register('location_name')} />}
           </Field>
           <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_200px]">
-            <Field label="Adresse" error={errors.location_address?.message}>
-              {(props) => <Input {...props} placeholder="Boulevard Hassan II, Cocody" {...register('location_address')} />}
+            <Field
+              label="Adresse"
+              error={errors.location_address?.message}
+              hint="Tapez une adresse ou un lieu puis choisissez une suggestion : le nom du lieu et la ville se remplissent automatiquement."
+            >
+              {(props) => (
+                <Controller
+                  control={control}
+                  name="location_address"
+                  render={({ field }) => (
+                    <AddressAutocomplete
+                      {...props}
+                      placeholder="Boulevard Hassan II, Cocody"
+                      value={field.value}
+                      onChange={field.onChange}
+                      onSelect={(suggestion) => {
+                        setValue('location_address', suggestion.address || suggestion.label, { shouldDirty: true });
+                        if (!getValues('location_name')) {
+                          setValue('location_name', suggestion.name, { shouldDirty: true, shouldValidate: true });
+                        }
+                        if (suggestion.city) {
+                          setValue('city', suggestion.city, { shouldDirty: true, shouldValidate: true });
+                        }
+                      }}
+                    />
+                  )}
+                />
+              )}
             </Field>
             <Field label="Ville" error={errors.city?.message} required>
               {(props) => <Input {...props} {...register('city')} />}

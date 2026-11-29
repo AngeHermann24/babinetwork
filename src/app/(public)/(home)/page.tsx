@@ -1,8 +1,9 @@
 import Link from 'next/link';
+import { AgendaView } from '@/components/AgendaView';
 import { EmptyState } from '@/components/EmptyState';
-import { EventList } from '@/components/EventList';
 import { Header } from '@/components/Header';
 import { MemberCard } from '@/components/MemberCard';
+import { NewsletterForm } from '@/components/NewsletterForm';
 import { getUpcomingEvents } from '@/lib/events';
 import { getPublicMembers } from '@/lib/members';
 
@@ -16,22 +17,23 @@ export default async function HomePage() {
   return (
     <main className="pb-10 md:pb-16">
       <Header />
+
       <section
         id="evenements"
-        className="mt-5 scroll-mt-20 px-4 md:mx-auto md:mt-12 md:max-w-6xl md:px-8"
+        className="mt-6 scroll-mt-20 px-4 md:mx-auto md:mt-8 md:max-w-6xl md:px-8"
         aria-labelledby="evenements-title"
       >
-        <h2 id="evenements-title" className="sr-only text-[24px] font-bold text-navy md:not-sr-only md:mb-6">
+        <h2 id="evenements-title" className="sr-only text-[24px] font-bold text-navy md:not-sr-only md:mb-5">
           {events.length > 0
             ? `${events.length} événement${events.length > 1 ? 's' : ''} à venir`
-            : 'Prochains événements'}
+            : 'Agenda networking'}
         </h2>
-        {events.length > 0 ? <EventList events={events} /> : <EmptyState />}
+        {events.length > 0 ? <AgendaView events={events} /> : <EmptyState />}
       </section>
 
       {members.length > 0 && (
-        <section className="mt-12 px-4 md:mx-auto md:mt-16 md:max-w-6xl md:px-8" aria-labelledby="membres-title">
-          <div className="mb-4 flex items-end justify-between gap-4 md:mb-6">
+        <section className="mt-8 px-4 md:mx-auto md:mt-10 md:max-w-6xl md:px-8" aria-labelledby="membres-title">
+          <div className="mb-4 flex items-end justify-between gap-4 md:mb-5">
             <h2 id="membres-title" className="text-[19px] font-bold text-navy md:text-[24px]">
               La communauté
             </h2>
@@ -51,6 +53,46 @@ export default async function HomePage() {
           </ul>
         </section>
       )}
+
+      <section className="mt-8 px-4 md:mx-auto md:mt-10 md:max-w-6xl md:px-8" aria-labelledby="inscription-title">
+        <div className="rounded-3xl bg-cream px-6 py-8 text-center">
+          <h2 id="inscription-title" className="text-[19px] font-bold text-navy">
+            Rejoignez la communauté
+          </h2>
+          <p className="mx-auto mt-2 max-w-md text-[14px] leading-relaxed text-ink-muted">
+            Créez votre fiche membre en quelques minutes : photo, métier, présentation et lien LinkedIn.
+          </p>
+          <div className="mt-5 flex flex-col items-center gap-3">
+            <Link
+              href="/inscription"
+              className="inline-flex h-12 items-center justify-center rounded-full bg-gold-gradient px-8 text-[15px] font-semibold text-white shadow-gold transition hover:brightness-105 active:scale-[0.98]"
+            >
+              Créer ma fiche
+            </Link>
+            <p className="text-[13px] text-ink-muted">
+              Déjà inscrit ?{' '}
+              <Link
+                href="/connexion"
+                className="font-semibold text-navy underline decoration-gold/60 underline-offset-4"
+              >
+                Connectez-vous
+              </Link>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="mt-6 px-4 md:mx-auto md:mt-8 md:max-w-6xl md:px-8" aria-labelledby="newsletter-title">
+        <div className="rounded-3xl bg-navy px-6 py-8 text-center">
+          <h2 id="newsletter-title" className="text-[19px] font-bold text-white">
+            Rejoignez notre liste de diffusion
+          </h2>
+          <p className="mx-auto mt-2 max-w-md text-[14px] leading-relaxed text-white/70">
+            Recevez les prochains événements networking d’Abidjan directement par e-mail.
+          </p>
+          <NewsletterForm />
+        </div>
+      </section>
     </main>
   );
 }

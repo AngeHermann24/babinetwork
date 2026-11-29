@@ -65,6 +65,12 @@ Copiez `.env.example` en `.env.local` et complétez :
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY`   | Clé publique anon                                                    |
 | `SUPABASE_SERVICE_ROLE_KEY`       | Clé serveur : invitations et liste des comptes (page Utilisateurs)   |
 | `NEXT_PUBLIC_SITE_URL`            | URL publique sans `/` final : SEO, liens dans les agendas, invitations |
+| `DATABASE_URL`                    | Connexion PostgreSQL **poolée** (port 6543) pour Prisma — requêtes de l'app |
+| `DIRECT_URL`                      | Connexion PostgreSQL **directe** (port 5432) — `prisma db pull` / migrations |
+
+Les chaînes `DATABASE_URL` / `DIRECT_URL` se trouvent dans Supabase → **Project Settings → Database → Connection string** (modes « Transaction » et « Session »). Sans `DATABASE_URL`, le site bascule en données de démonstration.
+
+Supabase reste utilisé pour l'**authentification** (sessions, OAuth, invitations) et le **stockage** des images ; Prisma gère toutes les requêtes sur les tables (`prisma/schema.prisma`).
 
 ## 5. Lancer en local
 

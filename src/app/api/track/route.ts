@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { createPublicClient } from '@/lib/supabase/public';
+import { getPrisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,16 +23,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Requête invalide' }, { status: 400 });
   }
 
-  const supabase = createPublicClient();
-  if (!supabase) return new NextResponse(null, { status: 204 });
+  const prisma = getPrisma();
+  if (!prisma) return new NextResponse(null, { status: 204 });
 
   const payload = parsed.data;
-  const { error } =
-    payload.type === 'calendar'
-      ? await supabase.from('calendar_clicks').insert({ event_id: payload.eventId, provider: payload.provider })
-      : await supabase.from('registration_clicks').insert({ event_id: payload.eventId });
-
-  if (error) {
+  try {
+    if (payload.type === 'calendar') {
+      await prisma.calendarClick.create({ data: { event_id: payload.eventId, provider: payload.provider } });
+    } else {
+      await prisma.registrationClick.create({ data: { event_id: payload.eventId } });
+    }
+  } catch {
     return NextResponse.json({ error: "Impossible d'enregistrer la statistique" }, { status: 422 });
   }
   return new NextResponse(null, { status: 204 });

@@ -3,6 +3,7 @@ import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
 import { hasSupabaseEnv } from '@/lib/env';
+import { getPrisma } from '@/lib/prisma';
 import { createClient } from '@/lib/supabase/server';
 import type { Role } from '@/types';
 
@@ -15,13 +16,17 @@ export interface StaffSession {
 /** Utilisateur connecté avec un rôle admin/éditeur, sinon null. Mis en cache par requête. */
 export const getCurrentStaff = cache(async (): Promise<StaffSession | null> => {
   if (!hasSupabaseEnv()) return null;
+  const prisma = getPrisma();
+  if (!prisma) return null;
   const supabase = createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
+  const profile = await prisma.profile
+    .findUnique({ where: { id: user.id }, select: { role: true } })
+    .catch(() => null);
   const role = profile?.role;
   if (role !== 'admin' && role !== 'editor') return null;
 

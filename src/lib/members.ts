@@ -1,30 +1,31 @@
 import 'server-only';
 import { getDemoMembers } from '@/lib/demo-members';
-import { createPublicClient } from '@/lib/supabase/public';
+import { getPrisma, toIsoRow } from '@/lib/prisma';
 import type { PublicMember } from '@/types';
 
-const PUBLIC_MEMBER_COLUMNS = 'id, full_name, role_title, company, bio, photo_url, linkedin_url';
+const publicMemberSelect = {
+  id: true,
+  full_name: true,
+  role_title: true,
+  company: true,
+  bio: true,
+  photo_url: true,
+  linkedin_url: true,
+} as const;
 
-/** Sans Supabase configuré : données de démo (dev et déploiements de démonstration). */
+/** Sans base configurée (DATABASE_URL absent) : données de démo (dev et déploiements de démonstration). */
 const fallbackMembers = () => getDemoMembers();
 
-/** Fiches membres visibles et non bloquées, triées par nom. */
+/** Membres visibles et non bloqués, ordre alphabétique (limité éventuellement pour l'aperçu d'accueil). */
 export async function getPublicMembers(limit?: number): Promise<PublicMember[]> {
-  const supabase = createPublicClient();
-  if (!supabase) {
-    const members = fallbackMembers();
-    return limit ? members.slice(0, limit) : members;
-  }
+  const prisma = getPrisma();
+  if (!prisma) return fallbackMembers().slice(0, limit ?? Number.MAX_SAFE_INTEGER);
 
-  let query = supabase
-    .from('members')
-    .select(PUBLIC_MEMBER_COLUMNS)
-    .eq('is_visible', true)
-    .eq('is_blocked', false)
-    .order('full_name', { ascending: true });
-  if (limit) query = query.limit(limit);
-
-  const { data, error } = await query;
-  if (error) throw new Error(`Impossible de charger les membres : ${error.message}`);
-  return (data ?? []) as unknown as PublicMember[];
+  const rows = await prisma.member.findMany({
+    select: publicMemberSelect,
+    where: { is_visible: true, is_blocked: false },
+    orderBy: { full_name: 'asc' },
+    ...(limit ? { take: limit } : {}),
+  });
+  return rows.map((row) => toIsoRow(row) as unknown as PublicMember);
 }

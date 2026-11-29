@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     description: 'Abidjan • Prochains événements networking',
   },
   twitter: { card: 'summary_large_image' },
-  icons: { icon: '/icon.svg' },
+  icons: { icon: '/icon.png' },
 };
 
 export const viewport: Viewport = {

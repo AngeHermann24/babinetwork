@@ -4,19 +4,22 @@ import Link from 'next/link';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { buttonClasses } from '@/components/ui/Button';
 import { requireStaff } from '@/lib/auth';
+import { getPrisma, toIsoRow } from '@/lib/prisma';
 import type { EventWithOrganizer } from '@/types';
 import { EventsTable } from './EventsTable';
 
 export const metadata: Metadata = { title: 'Événements' };
 
 export default async function AdminEventsPage() {
-  const { supabase } = await requireStaff();
-  const { data, error } = await supabase
-    .from('events')
-    .select('*, organizer:organizers(id, name, logo_url)')
-    .order('start_at', { ascending: false });
+  await requireStaff();
+  const prisma = getPrisma();
+  if (!prisma) throw new Error('Base de données non configurée (DATABASE_URL).');
 
-  if (error) throw new Error(error.message);
+  const data = await prisma.event.findMany({
+    include: { organizer: { select: { id: true, name: true, logo_url: true } } },
+    orderBy: { start_at: 'desc' },
+  });
+  const events = data.map((row) => toIsoRow(row) as unknown as EventWithOrganizer);
 
   return (
     <>
@@ -30,7 +33,7 @@ export default async function AdminEventsPage() {
           </Link>
         }
       />
-      <EventsTable events={(data ?? []) as EventWithOrganizer[]} now={new Date().toISOString()} />
+      <EventsTable events={events} now={new Date().toISOString()} />
     </>
   );
 }

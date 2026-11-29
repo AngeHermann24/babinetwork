@@ -38,7 +38,7 @@ export function ProviderChart({ data }: { data: Record<CalendarProvider, number>
           <span className="mt-1 text-[11px] text-ink-muted">ajouts</span>
         </div>
       </div>
-      <ul className="w-full space-y-3">
+      <ul className="w-full min-w-0 space-y-3 sm:flex-1">
         {entries.map(({ id, name, value }) => {
           const { Logo, color } = PROVIDERS[id];
           const percent = total ? Math.round((value / total) * 100) : 0;

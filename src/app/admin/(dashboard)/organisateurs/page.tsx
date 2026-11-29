@@ -1,20 +1,25 @@
 import type { Metadata } from 'next';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { requireStaff } from '@/lib/auth';
+import { getPrisma, toIsoRow } from '@/lib/prisma';
 import type { Organizer } from '@/types';
 import { OrganizersManager } from './OrganizersManager';
 
 export const metadata: Metadata = { title: 'Organisateurs' };
 
 export default async function OrganizersPage() {
-  const { supabase } = await requireStaff();
-  const { data, error } = await supabase.from('organizers').select('*, events(count)').order('name');
-  if (error) throw new Error(error.message);
+  await requireStaff();
+  const prisma = getPrisma();
+  if (!prisma) throw new Error('Base de données non configurée (DATABASE_URL).');
 
-  const organizers = (data ?? []).map((row) => {
-    const { events, ...organizer } = row as Organizer & { events: Array<{ count: number }> };
-    return { ...organizer, eventCount: events?.[0]?.count ?? 0 };
+  const data = await prisma.organizer.findMany({
+    include: { _count: { select: { events: true } } },
+    orderBy: { name: 'asc' },
   });
+  const organizers = data.map(({ _count, ...row }) => ({
+    ...(toIsoRow(row) as Organizer),
+    eventCount: _count.events,
+  }));
 
   return (
     <>

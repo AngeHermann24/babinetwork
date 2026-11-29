@@ -55,7 +55,7 @@ export default async function MembersPage() {
             href="/inscription"
             className="inline-flex h-12 items-center justify-center rounded-full bg-gold-gradient px-8 text-[15px] font-semibold text-white shadow-gold transition hover:brightness-105 active:scale-[0.98]"
           >
-            Créer ma fiche membre
+            Créer ma fiche
           </Link>
           <p className="text-[13px] text-ink-muted">
             Déjà inscrit ?{' '}

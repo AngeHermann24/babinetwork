@@ -1,69 +1,74 @@
 import 'server-only';
 import { getDemoEvents } from '@/lib/demo-events';
-import { createPublicClient } from '@/lib/supabase/public';
-import type { PublicEvent } from '@/types';
+import { getPrisma, toIsoRow } from '@/lib/prisma';
+import type { EventRow, PublicEvent } from '@/types';
 
-export const PUBLIC_EVENT_COLUMNS =
-  'id, title, slug, description, start_at, end_at, location_name, location_address, city, registration_url, cover_image_url, category, organizer:organizers(id, name, logo_url)';
+const publicEventSelect = {
+  id: true,
+  title: true,
+  slug: true,
+  description: true,
+  start_at: true,
+  end_at: true,
+  location_name: true,
+  location_address: true,
+  city: true,
+  registration_url: true,
+  cover_image_url: true,
+  category: true,
+  organizer: { select: { id: true, name: true, logo_url: true } },
+} as const;
 
-/** Sans Supabase configuré : données de démo (dev et déploiements de démonstration). */
+/** Sans base configurée (DATABASE_URL absent) : données de démo (dev et déploiements de démonstration). */
 const fallbackEvents = () => getDemoEvents();
 
 /** Événements publiés et non terminés, triés par date de début croissante. */
 export async function getUpcomingEvents(): Promise<PublicEvent[]> {
-  const supabase = createPublicClient();
-  if (!supabase) return fallbackEvents();
+  const prisma = getPrisma();
+  if (!prisma) return fallbackEvents();
 
-  const { data, error } = await supabase
-    .from('events')
-    .select(PUBLIC_EVENT_COLUMNS)
-    .eq('is_published', true)
-    .gte('end_at', new Date().toISOString())
-    .order('start_at', { ascending: true });
-
-  if (error) throw new Error(`Impossible de charger les événements : ${error.message}`);
-  return (data ?? []) as unknown as PublicEvent[];
+  const rows = await prisma.event.findMany({
+    select: publicEventSelect,
+    where: { is_published: true, end_at: { gte: new Date() } },
+    orderBy: { start_at: 'asc' },
+  });
+  return rows.map((row) => toIsoRow(row) as unknown as PublicEvent);
 }
 
 export async function getPublishedEventBySlug(slug: string): Promise<PublicEvent | null> {
-  const supabase = createPublicClient();
-  if (!supabase) return fallbackEvents().find((e) => e.slug === slug) ?? null;
+  const prisma = getPrisma();
+  if (!prisma) return fallbackEvents().find((e) => e.slug === slug) ?? null;
 
-  const { data, error } = await supabase
-    .from('events')
-    .select(PUBLIC_EVENT_COLUMNS)
-    .eq('is_published', true)
-    .eq('slug', slug)
-    .maybeSingle();
-
-  if (error) throw new Error(`Impossible de charger l'événement : ${error.message}`);
-  return data as unknown as PublicEvent | null;
+  const row = await prisma.event.findFirst({
+    select: publicEventSelect,
+    where: { is_published: true, slug },
+  });
+  return row ? (toIsoRow(row) as unknown as PublicEvent) : null;
 }
 
 export async function getPublishedEventById(id: string): Promise<PublicEvent | null> {
-  const supabase = createPublicClient();
-  if (!supabase) return fallbackEvents().find((e) => e.id === id) ?? null;
+  const prisma = getPrisma();
+  if (!prisma) return fallbackEvents().find((e) => e.id === id) ?? null;
 
-  const { data, error } = await supabase
-    .from('events')
-    .select(PUBLIC_EVENT_COLUMNS)
-    .eq('is_published', true)
-    .eq('id', id)
-    .maybeSingle();
-
-  if (error) return null;
-  return data as unknown as PublicEvent | null;
+  const row = await prisma.event
+    .findFirst({ select: publicEventSelect, where: { is_published: true, id } })
+    .catch(() => null);
+  return row ? (toIsoRow(row) as unknown as PublicEvent) : null;
 }
 
 export async function getPublishedSlugs(): Promise<Array<{ slug: string; updated_at: string }>> {
-  const supabase = createPublicClient();
-  if (!supabase) return [];
+  const prisma = getPrisma();
+  if (!prisma) return [];
 
-  const { data } = await supabase
-    .from('events')
-    .select('slug, updated_at')
-    .eq('is_published', true)
-    .order('start_at', { ascending: false });
+  const rows = await prisma.event.findMany({
+    select: { slug: true, updated_at: true },
+    where: { is_published: true },
+    orderBy: { start_at: 'desc' },
+  });
+  return rows.map(({ slug, updated_at }) => ({ slug, updated_at: updated_at.toISOString() }));
+}
 
-  return data ?? [];
+/** Toutes les lignes événement côté back-office (ordre : plus récent d'abord). */
+export function mapEventRow(row: EventRow): EventRow {
+  return toIsoRow(row);
 }

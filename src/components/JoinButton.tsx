@@ -1,13 +1,12 @@
 import { MessageCircle } from 'lucide-react';
+import { WHATSAPP_GROUP_URL } from '@/lib/socials';
 import { cn } from '@/lib/utils';
-
-const WHATSAPP_URL = 'https://chat.whatsapp.com/GbsKQ5Ky0MmK0pWT713CKt';
 
 /** Bouton d'appel à rejoindre la communauté WhatsApp (lien externe). */
 export function JoinButton({ className }: { className?: string }) {
   return (
     <a
-      href={WHATSAPP_URL}
+      href={WHATSAPP_GROUP_URL}
       target="_blank"
       rel="noopener noreferrer"
       className={cn(
