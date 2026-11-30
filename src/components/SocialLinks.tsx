@@ -10,7 +10,15 @@ const SOCIALS = [
 ];
 
 /** Rangée d'icônes vers les réseaux sociaux (nouvel onglet). */
-export function SocialLinks({ className, iconClassName }: { className?: string; iconClassName?: string }) {
+export function SocialLinks({
+  className,
+  iconClassName,
+  linkClassName,
+}: {
+  className?: string;
+  iconClassName?: string;
+  linkClassName?: string;
+}) {
   return (
     <ul className={cn('flex items-center gap-1', className)} aria-label="Nos réseaux sociaux">
       {SOCIALS.map(({ label, href, Icon }) => (
@@ -19,7 +27,10 @@ export function SocialLinks({ className, iconClassName }: { className?: string; 
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition hover:bg-cream hover:text-gold"
+            className={cn(
+              'flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition hover:bg-cream hover:text-gold',
+              linkClassName
+            )}
             aria-label={`${label} (ouvre un nouvel onglet)`}
           >
             <Icon className={cn('h-[18px] w-[18px]', iconClassName)} aria-hidden="true" />
