@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Footer } from '@/components/Footer';
 import { JoinButton } from '@/components/JoinButton';
+import { Logo } from '@/components/Logo';
 import { MemberNavLink } from '@/components/MemberNavLink';
 import { SocialLinks } from '@/components/SocialLinks';
 
@@ -12,7 +13,10 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
         className="sticky top-0 z-30 hidden border-b border-gold/10 bg-page/85 backdrop-blur md:block"
         aria-label="Navigation principale"
       >
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-end px-6">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
+          <Link href="/" className="rounded-xl" aria-label="Babi network – accueil">
+            <Logo compact />
+          </Link>
           <div className="flex items-center gap-2">
             <Link
               href="/a-propos"

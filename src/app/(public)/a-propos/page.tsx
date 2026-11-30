@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { SocialLinks } from '@/components/SocialLinks';
 
 export const metadata: Metadata = {
   title: 'À propos',
@@ -43,14 +42,6 @@ export default function AboutPage() {
           L’objectif de Babi network est simple : faciliter les connexions, encourager les échanges et permettre à
           chacun de développer son réseau dans une dynamique bienveillante, professionnelle et ouverte.
         </p>
-      </div>
-
-      <div className="mt-6 text-center">
-        <h2 className="text-[19px] font-bold text-navy">Suivez-nous</h2>
-        <p className="mx-auto mt-1 max-w-md text-[14px] leading-relaxed text-ink-muted">
-          Retrouvez toute l’actualité de la communauté sur nos réseaux sociaux.
-        </p>
-        <SocialLinks className="mt-3 justify-center" iconClassName="h-6 w-6" />
       </div>
     </main>
   );

@@ -1,8 +1,7 @@
-import { Globe, Mail, MapPin } from 'lucide-react';
+import { Mail, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import { Logo } from '@/components/Logo';
 import { SocialLinks } from '@/components/SocialLinks';
-import { SITE_URL } from '@/lib/env';
 import { WHATSAPP_GROUP_URL } from '@/lib/socials';
 
 const COMMUNITY_LINKS = [
@@ -31,8 +30,6 @@ const linkClass = 'text-ink-muted transition hover:text-navy hover:underline hov
 
 /** Pied de page du site : colonnes de navigation, contact, réseaux sociaux et copyright. */
 export function Footer() {
-  const siteUrl = SITE_URL.replace(/^https?:\/\//, '');
-
   return (
     <footer className="border-t border-gold/10 px-6 py-10 md:py-14">
       <div className="mx-auto max-w-6xl">
@@ -88,20 +85,12 @@ export function Footer() {
                 contact@babinetwork.ci
               </a>
             </li>
-            <li>
-              <a href={SITE_URL} target="_blank" rel="noopener noreferrer" className={`flex items-center gap-2.5 ${linkClass}`}>
-                <Globe className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
-                {siteUrl}
-              </a>
-            </li>
           </FooterColumn>
         </div>
 
         <div className="mt-10 flex flex-col items-center gap-4 border-t border-gold/10 pt-6 sm:flex-row sm:justify-between">
           <SocialLinks iconClassName="h-[18px] w-[18px]" />
-          <p className="text-[12.5px] text-ink-muted">
-            © {new Date().getFullYear()} Babi network — Tous droits réservés.
-          </p>
+          <p className="text-[12.5px] text-ink-muted">© {new Date().getFullYear()} Babi network</p>
         </div>
       </div>
     </footer>

@@ -50,12 +50,6 @@ export function Header() {
         <div className="absolute inset-0 bg-gradient-to-b from-white/70 via-white/0 via-45% to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-b from-transparent via-page/60 to-page" />
 
-        <div className="absolute inset-x-0 top-0 flex justify-center pt-10 lg:pt-12">
-          <Link href="/" className="rounded-2xl" aria-label="Babi network – accueil">
-            <Logo />
-          </Link>
-        </div>
-
         <div className="absolute inset-x-0 bottom-0 px-6 pb-8 text-center lg:pb-12">
           <h1 className="text-[42px] font-bold leading-[1.08] tracking-[-0.02em] text-navy lg:text-[56px]">
             L’agenda networking
