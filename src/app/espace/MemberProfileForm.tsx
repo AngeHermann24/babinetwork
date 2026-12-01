@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useToast } from '@/components/Toast';
 import { Button } from '@/components/ui/Button';
 import { Field, Input, Textarea } from '@/components/ui/Field';
@@ -12,6 +12,8 @@ import { MEMBER_BUCKET } from '@/lib/env';
 import { memberProfileSchema, type MemberProfileValues } from '@/lib/validation';
 import type { Member } from '@/types';
 import { saveMemberProfile } from './actions';
+
+const BIO_MAX_LENGTH = 600;
 
 interface MemberProfileFormProps {
   userId: string;
@@ -39,6 +41,8 @@ export function MemberProfileForm({ userId, member }: MemberProfileFormProps) {
       is_visible: member?.is_visible ?? true,
     },
   });
+
+  const bioRemaining = BIO_MAX_LENGTH - (useWatch({ control, name: 'bio' }) ?? '').length;
 
   const onSubmit = async (values: MemberProfileValues) => {
     const result = await saveMemberProfile(values);
@@ -80,8 +84,22 @@ export function MemberProfileForm({ userId, member }: MemberProfileFormProps) {
       <Field label="Entreprise" error={errors.company?.message}>
         {(props) => <Input {...props} autoComplete="organization" {...register('company')} />}
       </Field>
-      <Field label="Présentation" error={errors.bio?.message} hint="Quelques phrases sur votre parcours et ce que vous recherchez (600 caractères max).">
-        {(props) => <Textarea {...props} {...register('bio')} />}
+      <Field
+        label="Présentation"
+        error={errors.bio?.message}
+        hint={
+          <span className="flex items-baseline justify-between gap-3">
+            <span>Quelques phrases sur votre parcours et ce que vous recherchez.</span>
+            <span
+              className={`shrink-0 tabular-nums ${bioRemaining <= 60 ? 'font-medium text-amber-600' : ''}`}
+              aria-live="polite"
+            >
+              {bioRemaining} caractère{bioRemaining === 1 ? '' : 's'} restant{bioRemaining === 1 ? '' : 's'}
+            </span>
+          </span>
+        }
+      >
+        {(props) => <Textarea {...props} maxLength={BIO_MAX_LENGTH} {...register('bio')} />}
       </Field>
       <Field
         label="Profil LinkedIn"

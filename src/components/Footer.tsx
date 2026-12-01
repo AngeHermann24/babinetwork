@@ -37,8 +37,8 @@ export function Footer() {
           <div>
             <Logo compact />
             <p className="mt-4 max-w-xs text-[13.5px] leading-relaxed text-ink-muted">
-              Ne manquez plus un événement de networking : Babi network centralise les rendez-vous
-              professionnels d’Abidjan pour connecter, échanger et grandir ensemble.
+              La communauté dédiée au networking, aux rencontres professionnelles et au partage
+              d’opportunités à Abidjan.
             </p>
             <Link
               href="/inscription"
@@ -80,9 +80,9 @@ export function Footer() {
               Abidjan, Côte d’Ivoire
             </li>
             <li>
-              <a href="mailto:contact@babinetwork.ci" className={`flex items-center gap-2.5 ${linkClass}`}>
+              <a href="mailto:contact@babi-network.com" className={`flex items-center gap-2.5 ${linkClass}`}>
                 <Mail className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
-                contact@babinetwork.ci
+                contact@babi-network.com
               </a>
             </li>
           </FooterColumn>

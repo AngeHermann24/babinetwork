@@ -40,7 +40,7 @@ const FAQ_ITEMS = [
   {
     question: 'Comment proposer un événement à relayer ?',
     answer:
-      'Écrivez-nous via le groupe WhatsApp « Nous rejoindre » ou par e-mail à contact@babinetwork.ci en précisant le titre, la date, le lieu et le lien officiel de l’événement.',
+      'Écrivez-nous via le groupe WhatsApp « Nous rejoindre » ou par e-mail à contact@babi-network.com en précisant le titre, la date, le lieu et le lien officiel de l’événement.',
   },
 ];
 

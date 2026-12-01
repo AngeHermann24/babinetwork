@@ -18,18 +18,21 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
   if (!prisma) throw new Error('Base de données non configurée (DATABASE_URL).');
   const now = new Date();
 
-  const [upcoming, drafts, calendarTotal, registrationTotal, google, apple, outlook, byCalendar, byRegistration] =
-    await Promise.all([
-      prisma.event.count({ where: { is_published: true, end_at: { gte: now } } }),
-      prisma.event.count({ where: { is_published: false, end_at: { gte: now } } }),
-      prisma.calendarClick.count(),
-      prisma.registrationClick.count(),
-      prisma.calendarClick.count({ where: { provider: 'google' } }),
-      prisma.calendarClick.count({ where: { provider: 'apple' } }),
-      prisma.calendarClick.count({ where: { provider: 'outlook' } }),
-      prisma.calendarClick.groupBy({ by: ['event_id'], _count: { _all: true } }),
-      prisma.registrationClick.groupBy({ by: ['event_id'], _count: { _all: true } }),
-    ]);
+  const [eventCounts, providerCounts, byCalendar, byRegistration] = await Promise.all([
+    prisma.event.groupBy({ by: ['is_published'], where: { end_at: { gte: now } }, _count: { _all: true } }),
+    prisma.calendarClick.groupBy({ by: ['provider'], _count: { _all: true } }),
+    prisma.calendarClick.groupBy({ by: ['event_id'], _count: { _all: true } }),
+    prisma.registrationClick.groupBy({ by: ['event_id'], _count: { _all: true } }),
+  ]);
+
+  const upcoming = eventCounts.find((g) => g.is_published)?._count._all ?? 0;
+  const drafts = eventCounts.find((g) => !g.is_published)?._count._all ?? 0;
+  const providerCount = (provider: string) => providerCounts.find((g) => g.provider === provider)?._count._all ?? 0;
+  const google = providerCount('google');
+  const apple = providerCount('apple');
+  const outlook = providerCount('outlook');
+  const calendarTotal = providerCounts.reduce((sum, g) => sum + g._count._all, 0);
+  const registrationTotal = byRegistration.reduce((sum, g) => sum + g._count._all, 0);
 
   const calendarByEvent = new Map(byCalendar.map((g) => [g.event_id, g._count._all]));
   const registrationByEvent = new Map(byRegistration.map((g) => [g.event_id, g._count._all]));

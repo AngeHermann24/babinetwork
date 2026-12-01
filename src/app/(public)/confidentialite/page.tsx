@@ -76,10 +76,10 @@ export default function PrivacyPage() {
             <strong className="font-semibold text-ink">Suppression</strong> — demandez la suppression de votre
             compte, de votre fiche ou de votre inscription à la liste de diffusion en écrivant à{' '}
             <a
-              href="mailto:contact@babinetwork.ci"
+              href="mailto:contact@babi-network.com"
               className="font-semibold text-navy underline decoration-gold/60 underline-offset-4"
             >
-              contact@babinetwork.ci
+              contact@babi-network.com
             </a>
             .
           </li>
@@ -95,10 +95,10 @@ export default function PrivacyPage() {
         <p className={PARAGRAPH}>
           Pour toute question sur vos données :{' '}
           <a
-            href="mailto:contact@babinetwork.ci"
+            href="mailto:contact@babi-network.com"
             className="font-semibold text-navy underline decoration-gold/60 underline-offset-4"
           >
-            contact@babinetwork.ci
+            contact@babi-network.com
           </a>{' '}
           — Abidjan, Côte d’Ivoire.
         </p>

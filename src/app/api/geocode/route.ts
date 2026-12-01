@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
       q,
     });
     const response = await fetch(`${NOMINATIM}?${params}`, {
-      headers: { 'User-Agent': 'BabiNetwork/1.0 (contact@babinetwork.ci)', Accept: 'application/json' },
+      headers: { 'User-Agent': 'BabiNetwork/1.0 (contact@babi-network.com)', Accept: 'application/json' },
       next: { revalidate: 86_400 },
     });
     if (!response.ok) return NextResponse.json({ suggestions: [] });

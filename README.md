@@ -51,7 +51,7 @@ Résumé de la sécurité (RLS activée partout) :
 
 ### Invitations (e-mail)
 
-- **Authentication → URL Configuration** : renseignez `Site URL` (ex. `https://babinetwork.ci`) et ajoutez dans **Redirect URLs** : `https://babinetwork.ci/admin/definir-mot-de-passe` (et `http://localhost:3000/admin/definir-mot-de-passe` en local).
+- **Authentication → URL Configuration** : renseignez `Site URL` (ex. `https://babi-network.com`) et ajoutez dans **Redirect URLs** : `https://babi-network.com/admin/definir-mot-de-passe` (et `http://localhost:3000/admin/definir-mot-de-passe` en local).
 - L’invité reçoit un e-mail, clique sur le lien, choisit son mot de passe sur `/admin/definir-mot-de-passe`.
 - En production, configurez un SMTP (**Project Settings → Authentication → SMTP**) : le service d’e-mail intégré de Supabase est fortement limité.
 
