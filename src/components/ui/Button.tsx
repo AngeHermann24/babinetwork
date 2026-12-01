@@ -6,7 +6,7 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'navy';
 type Size = 'sm' | 'md' | 'lg' | 'icon';
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-gold-gradient text-white shadow-gold hover:brightness-105',
+  primary: 'bg-gold-gradient text-white',
   navy: 'bg-navy text-white hover:bg-navy-light',
   secondary: 'border border-gray-300 bg-white text-ink hover:border-gold/60 hover:bg-gold-50',
   ghost: 'text-ink-muted hover:bg-gray-100 hover:text-ink',
@@ -28,7 +28,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 export const buttonClasses = (variant: Variant = 'primary', size: Size = 'md', className?: string) =>
   cn(
-    'inline-flex shrink-0 items-center justify-center rounded-full font-semibold transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60',
+    'inline-flex shrink-0 items-center justify-center rounded-full font-semibold transition disabled:pointer-events-none disabled:opacity-60',
     variants[variant],
     sizes[size],
     className,

@@ -1,6 +1,6 @@
 'use server';
 
-import { UNAUTHORIZED, getCurrentStaff } from '@/lib/auth';
+import { UNAUTHORIZED, getSectionStaff } from '@/lib/auth';
 import { STORAGE_BUCKET } from '@/lib/env';
 import { getPrisma, toIsoRow } from '@/lib/prisma';
 import { dbErrorMessage, revalidatePublicPages } from '@/lib/revalidate';
@@ -9,7 +9,7 @@ import { fieldErrorsFrom, organizerSchema, uuidSchema, type OrganizerFormValues 
 import type { ActionResult, Organizer } from '@/types';
 
 export async function saveOrganizer(id: string | null, input: OrganizerFormValues): Promise<ActionResult<Organizer>> {
-  const staff = await getCurrentStaff();
+  const staff = await getSectionStaff('organisateurs');
   const prisma = getPrisma();
   if (!staff || !prisma) return UNAUTHORIZED;
   if (id && !uuidSchema.safeParse(id).success) return { ok: false, error: 'Identifiant invalide.' };
@@ -19,7 +19,7 @@ export async function saveOrganizer(id: string | null, input: OrganizerFormValue
     return { ok: false, error: 'Veuillez corriger les champs en erreur.', fieldErrors: fieldErrorsFrom(parsed.error) };
   }
 
-  const payload = { name: parsed.data.name, logo_url: parsed.data.logo_url || null };
+  const payload = { name: parsed.data.name, logo_url: parsed.data.logo_url || null, color: parsed.data.color };
   const data = await (id
     ? prisma.organizer.update({ where: { id }, data: payload })
     : prisma.organizer.create({ data: payload })
@@ -33,7 +33,7 @@ export async function saveOrganizer(id: string | null, input: OrganizerFormValue
 }
 
 export async function deleteOrganizer(id: string): Promise<ActionResult> {
-  const staff = await getCurrentStaff();
+  const staff = await getSectionStaff('organisateurs');
   const prisma = getPrisma();
   if (!staff || !prisma) return UNAUTHORIZED;
   if (!uuidSchema.safeParse(id).success) return { ok: false, error: 'Identifiant invalide.' };

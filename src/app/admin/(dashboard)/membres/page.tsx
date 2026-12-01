@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { PageHeader } from '@/components/admin/PageHeader';
-import { requireStaff } from '@/lib/auth';
+import { requireSection } from '@/lib/auth';
 import { getPrisma, toIsoRow } from '@/lib/prisma';
 import type { Member } from '@/types';
 import { MembersManager } from './MembersManager';
@@ -8,7 +8,7 @@ import { MembersManager } from './MembersManager';
 export const metadata: Metadata = { title: 'Membres' };
 
 export default async function MembersAdminPage() {
-  await requireStaff();
+  await requireSection('membres');
   const prisma = getPrisma();
   if (!prisma) throw new Error('Base de données non configurée (DATABASE_URL).');
   const data = await prisma.member.findMany({ orderBy: { created_at: 'desc' } });

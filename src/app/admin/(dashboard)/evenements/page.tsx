@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { buttonClasses } from '@/components/ui/Button';
-import { requireStaff } from '@/lib/auth';
+import { requireSection } from '@/lib/auth';
 import { getPrisma, toIsoRow } from '@/lib/prisma';
 import type { EventWithOrganizer } from '@/types';
 import { EventsTable } from './EventsTable';
@@ -11,7 +11,7 @@ import { EventsTable } from './EventsTable';
 export const metadata: Metadata = { title: 'Événements' };
 
 export default async function AdminEventsPage() {
-  await requireStaff();
+  await requireSection('evenements');
   const prisma = getPrisma();
   if (!prisma) throw new Error('Base de données non configurée (DATABASE_URL).');
 

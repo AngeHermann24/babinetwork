@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Field, Input, Select } from '@/components/ui/Field';
 import { formatAbidjan } from '@/lib/dates';
+import { ROLE_LABELS } from '@/lib/roles';
 import { inviteSchema } from '@/lib/validation';
 import type { Role } from '@/types';
 import { inviteUser, revokeAccess, updateUserRole } from './actions';
@@ -65,6 +66,8 @@ function InviteForm() {
           {(props) => (
             <Select {...props} {...register('role')}>
               <option value="editor">Éditeur</option>
+              <option value="events">Gestionnaire événements</option>
+              <option value="organizers">Gestionnaire organisateurs</option>
               <option value="admin">Administrateur</option>
             </Select>
           )}
@@ -99,7 +102,7 @@ export function UsersManager({
       const result = await updateUserRole(user.id, role);
       setPendingId(null);
       if (!result.ok) return toast.error('Modification impossible', result.error);
-      toast.success('Rôle mis à jour', `${user.email} est maintenant ${role === 'admin' ? 'administrateur' : 'éditeur'}.`);
+      toast.success('Rôle mis à jour', `${user.email} est maintenant ${ROLE_LABELS[role].toLowerCase()}.`);
       router.refresh();
     });
   };
@@ -160,7 +163,7 @@ export function UsersManager({
                     </td>
                     <td className="px-3 py-3.5">
                       {isSelf ? (
-                        <Badge tone="navy">{user.role === 'admin' ? 'Administrateur' : 'Éditeur'}</Badge>
+                        <Badge tone="navy">{user.role ? ROLE_LABELS[user.role] : 'Aucun accès'}</Badge>
                       ) : (
                         <select
                           value={user.role ?? ''}
@@ -175,6 +178,8 @@ export function UsersManager({
                             </option>
                           )}
                           <option value="editor">Éditeur</option>
+                          <option value="events">Gestionnaire événements</option>
+                          <option value="organizers">Gestionnaire organisateurs</option>
                           <option value="admin">Administrateur</option>
                         </select>
                       )}

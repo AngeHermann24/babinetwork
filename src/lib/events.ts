@@ -16,7 +16,7 @@ const publicEventSelect = {
   registration_url: true,
   cover_image_url: true,
   category: true,
-  organizer: { select: { id: true, name: true, logo_url: true } },
+  organizer: { select: { id: true, name: true, logo_url: true, color: true } },
 } as const;
 
 /** Sans base configurée (DATABASE_URL absent) : données de démo (dev et déploiements de démonstration). */

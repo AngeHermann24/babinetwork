@@ -120,7 +120,8 @@ export function EventsCalendar({ events }: { events: PublicEvent[] }) {
                   key={event.id}
                   href={`/evenements/${event.slug}`}
                   title={event.title || event.organizer?.name || 'Événement'}
-                  className="mt-0.5 block truncate rounded-md bg-navy px-1.5 py-0.5 text-[9px] font-medium text-white transition hover:bg-navy-light md:mt-1 md:text-[11px]"
+                  style={{ backgroundColor: event.organizer?.color ?? '#1E3A6E' }}
+                  className="mt-0.5 block truncate rounded-md px-1.5 py-0.5 text-[9px] font-medium text-white transition hover:opacity-85 md:mt-1 md:text-[11px]"
                 >
                   {event.title || event.organizer?.name || 'Événement'}
                 </Link>

@@ -85,6 +85,10 @@ export const organizerSchema = z.object({
     .min(2, 'Le nom doit contenir au moins 2 caractères')
     .max(120, 'Le nom ne doit pas dépasser 120 caractères'),
   logo_url: optionalUrl('Logo invalide'),
+  color: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/, 'Couleur invalide (format #RRGGBB)')
+    .default('#1E3A6E'),
 });
 
 export type OrganizerFormValues = z.infer<typeof organizerSchema>;
@@ -106,12 +110,34 @@ export const passwordSchema = z
     message: 'Les mots de passe ne correspondent pas',
   });
 
-export const roleSchema = z.enum(['admin', 'editor'], { message: 'Rôle invalide' });
+export const roleSchema = z.enum(['admin', 'editor', 'events', 'organizers'], { message: 'Rôle invalide' });
 
 export const inviteSchema = z.object({
   email: z.string().trim().toLowerCase().min(1, 'L’adresse e-mail est requise').email('Adresse e-mail invalide'),
   role: roleSchema,
 });
+
+/* --------------------------------- Contenu ---------------------------------- */
+
+export const aproposSchema = z.object({
+  apropos_intro: z
+    .string()
+    .trim()
+    .min(10, 'L’introduction doit contenir au moins 10 caractères')
+    .max(1200, 'L’introduction ne doit pas dépasser 1200 caractères'),
+  apropos_points: z
+    .string()
+    .trim()
+    .min(10, 'La liste doit contenir au moins 10 caractères')
+    .max(3000, 'La liste ne doit pas dépasser 3000 caractères'),
+  apropos_outro: z
+    .string()
+    .trim()
+    .min(10, 'La conclusion doit contenir au moins 10 caractères')
+    .max(1200, 'La conclusion ne doit pas dépasser 1200 caractères'),
+});
+
+export type AproposFormValues = z.infer<typeof aproposSchema>;
 
 export const uuidSchema = z.string().regex(UUID_RE, 'Identifiant invalide');
 

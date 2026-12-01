@@ -108,7 +108,7 @@ export function EventForm({ event, organizers: initialOrganizers, defaultStart, 
       registration_url: values.registration_url || null,
       cover_image_url: values.cover_image_url || null,
       category: values.category || null,
-      organizer: organizer ? { id: organizer.id, name: organizer.name, logo_url: organizer.logo_url } : null,
+      organizer: organizer ? { id: organizer.id, name: organizer.name, logo_url: organizer.logo_url, color: organizer.color } : null,
     };
   }, [values, organizers, event?.id]);
 
@@ -119,7 +119,7 @@ export function EventForm({ event, organizers: initialOrganizers, defaultStart, 
       return;
     }
     startOrganizerTransition(async () => {
-      const result = await saveOrganizer(null, { name, logo_url: '' });
+      const result = await saveOrganizer(null, { name, logo_url: '', color: '#1E3A6E' });
       if (!result.ok) return toast.error('Création impossible', result.error);
       setOrganizers((current) => [...current, result.data].sort((a, b) => a.name.localeCompare(b.name, 'fr')));
       setValue('organizer_id', result.data.id, { shouldDirty: true });

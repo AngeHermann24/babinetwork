@@ -10,7 +10,13 @@ export function getDemoEvents(): PublicEvent[] {
   const at = (days: number, hours: number, minutes = 0) =>
     new Date(nextThursday.getTime() + days * 86_400_000 + (hours * 60 + minutes) * 60_000).toISOString();
 
-  const organizer = (id: number, name: string) => ({ id: `00000000-0000-4000-8000-00000000000${id}`, name, logo_url: null });
+  const colors = ['#1E3A6E', '#B78B1E', '#0E7C66', '#8A4FA3'];
+  const organizer = (id: number, name: string) => ({
+    id: `00000000-0000-4000-8000-00000000000${id}`,
+    name,
+    logo_url: null,
+    color: colors[(id - 1) % colors.length],
+  });
 
   return [
     {

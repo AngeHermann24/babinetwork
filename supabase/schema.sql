@@ -118,7 +118,7 @@ set search_path = public
 as $$
   select exists (
     select 1 from public.profiles
-    where id = auth.uid() and role in ('admin', 'editor')
+    where id = auth.uid() and role in ('admin', 'editor', 'events', 'organizers')
   );
 $$;
 
@@ -188,6 +188,9 @@ create trigger on_auth_user_created
   for each row execute function public.handle_new_user();
 
 -- Seul le staff peut modifier is_blocked (le membre ne peut pas se débloquer lui-même).
+-- La garde ne s'applique qu'aux connexions authentifiées (PostgREST) : les accès
+-- serveur (Prisma, rôle postgres) ont auth.uid() = null et sont déjà contrôlés
+-- par les gardes applicatives (requireSection / getCurrentStaff).
 create or replace function public.guard_member_flags()
 returns trigger
 language plpgsql
@@ -195,7 +198,7 @@ security definer
 set search_path = public
 as $$
 begin
-  if not public.is_staff() then
+  if auth.uid() is not null and not public.is_staff() then
     new.is_blocked := old.is_blocked;
   end if;
   return new;
@@ -444,4 +447,38 @@ create policy "newsletter_select_staff" on public.newsletter_subscribers
 
 drop policy if exists "newsletter_delete_staff" on public.newsletter_subscribers;
 create policy "newsletter_delete_staff" on public.newsletter_subscribers
+  for delete to authenticated using (public.is_staff());
+
+-- Couleur de l'organisateur : distingue les événements dans le calendrier public.
+alter table public.organizers
+  add column if not exists color text not null default '#1E3A6E';
+
+-- Nouveaux rôles staff à accès limité : events (événements), organizers (organisateurs).
+alter table public.profiles drop constraint if exists profiles_role_check;
+alter table public.profiles
+  add constraint profiles_role_check check (role in ('admin', 'editor', 'member', 'events', 'organizers'));
+
+-- Contenu éditable du site depuis le back-office (page À propos).
+create table if not exists public.site_content (
+  key         text primary key,
+  value       text not null default '',
+  updated_at  timestamptz not null default now()
+);
+
+alter table public.site_content enable row level security;
+
+drop policy if exists "site_content_select_public" on public.site_content;
+create policy "site_content_select_public" on public.site_content
+  for select using (true);
+
+drop policy if exists "site_content_insert_staff" on public.site_content;
+create policy "site_content_insert_staff" on public.site_content
+  for insert to authenticated with check (public.is_staff());
+
+drop policy if exists "site_content_update_staff" on public.site_content;
+create policy "site_content_update_staff" on public.site_content
+  for update to authenticated using (public.is_staff()) with check (public.is_staff());
+
+drop policy if exists "site_content_delete_staff" on public.site_content;
+create policy "site_content_delete_staff" on public.site_content
   for delete to authenticated using (public.is_staff());

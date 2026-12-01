@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { PageHeader } from '@/components/admin/PageHeader';
-import { requireStaff } from '@/lib/auth';
+import { requireSection } from '@/lib/auth';
 import { getPrisma, toIsoRow } from '@/lib/prisma';
 import type { NewsletterSubscriber } from '@/types';
 import { NewsletterManager } from './NewsletterManager';
@@ -8,7 +8,7 @@ import { NewsletterManager } from './NewsletterManager';
 export const metadata: Metadata = { title: 'Newsletter' };
 
 export default async function NewsletterAdminPage() {
-  await requireStaff();
+  await requireSection('newsletter');
   const prisma = getPrisma();
   if (!prisma) throw new Error('Base de données non configurée (DATABASE_URL).');
   const data = await prisma.newsletterSubscriber.findMany({ orderBy: { created_at: 'desc' } });

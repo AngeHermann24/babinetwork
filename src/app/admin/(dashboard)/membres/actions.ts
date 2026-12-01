@@ -1,6 +1,6 @@
 'use server';
 
-import { UNAUTHORIZED, getCurrentStaff } from '@/lib/auth';
+import { UNAUTHORIZED, getSectionStaff } from '@/lib/auth';
 import { MEMBER_BUCKET } from '@/lib/env';
 import { getPrisma } from '@/lib/prisma';
 import { dbErrorMessage, revalidatePublicPages } from '@/lib/revalidate';
@@ -9,7 +9,7 @@ import { uuidSchema } from '@/lib/validation';
 import type { ActionResult } from '@/types';
 
 export async function setMemberBlocked(id: string, blocked: boolean): Promise<ActionResult> {
-  const staff = await getCurrentStaff();
+  const staff = await getSectionStaff('membres');
   const prisma = getPrisma();
   if (!staff || !prisma) return UNAUTHORIZED;
   if (!uuidSchema.safeParse(id).success) return { ok: false, error: 'Identifiant invalide.' };
@@ -26,7 +26,7 @@ export async function setMemberBlocked(id: string, blocked: boolean): Promise<Ac
 
 /** Retire la fiche de l'annuaire (le compte membre reste actif : il peut recréer sa fiche). */
 export async function deleteMember(id: string): Promise<ActionResult> {
-  const staff = await getCurrentStaff();
+  const staff = await getSectionStaff('membres');
   const prisma = getPrisma();
   if (!staff || !prisma) return UNAUTHORIZED;
   if (!uuidSchema.safeParse(id).success) return { ok: false, error: 'Identifiant invalide.' };

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { EventForm } from '@/components/admin/EventForm';
 import { PageHeader } from '@/components/admin/PageHeader';
-import { requireStaff } from '@/lib/auth';
+import { requireSection } from '@/lib/auth';
 import { formatAbidjan } from '@/lib/dates';
 import { getPrisma, toIsoRow } from '@/lib/prisma';
 import type { Organizer } from '@/types';
@@ -9,7 +9,7 @@ import type { Organizer } from '@/types';
 export const metadata: Metadata = { title: 'Nouvel événement' };
 
 export default async function NewEventPage() {
-  await requireStaff();
+  await requireSection('evenements');
   const prisma = getPrisma();
   if (!prisma) throw new Error('Base de données non configurée (DATABASE_URL).');
   const rows = await prisma.organizer.findMany({ orderBy: { name: 'asc' } });

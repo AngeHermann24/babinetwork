@@ -10,7 +10,7 @@ export function JoinButton({ className }: { className?: string }) {
       target="_blank"
       rel="noopener noreferrer"
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-full bg-gold-gradient font-semibold text-white shadow-gold transition hover:brightness-105 active:scale-[0.98]',
+        'inline-flex items-center justify-center gap-2 rounded-full bg-gold-gradient font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60',
         className,
       )}
       aria-label="Nous rejoindre sur WhatsApp (ouvre un nouvel onglet)"

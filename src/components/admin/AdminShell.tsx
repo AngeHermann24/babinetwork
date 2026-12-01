@@ -1,22 +1,24 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
-import { Building2, CalendarDays, ExternalLink, LayoutDashboard, LogOut, Mail, Menu, Users, UsersRound, X } from 'lucide-react';
+import { Building2, CalendarDays, ExternalLink, FileText, LayoutDashboard, LogOut, Mail, Menu, Users, UsersRound, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { signOut } from '@/app/admin/actions';
 import { Logo } from '@/components/Logo';
+import { ROLE_LABELS, canAccess, type AdminSection } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 import type { Role } from '@/types';
 
-const NAV = [
-  { href: '/admin', label: 'Tableau de bord', Icon: LayoutDashboard, exact: true },
-  { href: '/admin/evenements', label: 'Événements', Icon: CalendarDays },
-  { href: '/admin/organisateurs', label: 'Organisateurs', Icon: Building2 },
-  { href: '/admin/membres', label: 'Membres', Icon: UsersRound },
-  { href: '/admin/newsletter', label: 'Newsletter', Icon: Mail },
-  { href: '/admin/utilisateurs', label: 'Utilisateurs', Icon: Users, adminOnly: true },
+const NAV: Array<{ href: string; label: string; Icon: typeof LayoutDashboard; exact?: boolean; section: AdminSection }> = [
+  { href: '/admin', label: 'Tableau de bord', Icon: LayoutDashboard, exact: true, section: 'dashboard' },
+  { href: '/admin/evenements', label: 'Événements', Icon: CalendarDays, section: 'evenements' },
+  { href: '/admin/organisateurs', label: 'Organisateurs', Icon: Building2, section: 'organisateurs' },
+  { href: '/admin/membres', label: 'Membres', Icon: UsersRound, section: 'membres' },
+  { href: '/admin/newsletter', label: 'Newsletter', Icon: Mail, section: 'newsletter' },
+  { href: '/admin/contenu', label: 'Contenu', Icon: FileText, section: 'contenu' },
+  { href: '/admin/utilisateurs', label: 'Utilisateurs', Icon: Users, section: 'utilisateurs' },
 ];
 
 function Sidebar({ email, role, onNavigate }: { email: string; role: Role; onNavigate?: () => void }) {
@@ -32,7 +34,7 @@ function Sidebar({ email, role, onNavigate }: { email: string; role: Role; onNav
       </div>
 
       <nav className="flex-1 space-y-1 px-3" aria-label="Navigation du back-office">
-        {NAV.filter((item) => !item.adminOnly || role === 'admin').map(({ href, label, Icon, exact }) => {
+        {NAV.filter((item) => canAccess(role, item.section)).map(({ href, label, Icon, exact }) => {
           const active = exact ? pathname === href : pathname.startsWith(href);
           return (
             <Link
@@ -66,7 +68,7 @@ function Sidebar({ email, role, onNavigate }: { email: string; role: Role; onNav
           <p className="truncate text-[13px] font-medium text-ink" title={email}>
             {email}
           </p>
-          <p className="text-[12px] text-ink-muted">{role === 'admin' ? 'Administrateur' : 'Éditeur'}</p>
+          <p className="text-[12px] text-ink-muted">{ROLE_LABELS[role]}</p>
         </div>
         <form action={signOut}>
           <button

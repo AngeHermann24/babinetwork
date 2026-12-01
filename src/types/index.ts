@@ -1,10 +1,11 @@
-export type Role = 'admin' | 'editor' | 'member';
+export type Role = 'admin' | 'editor' | 'member' | 'events' | 'organizers';
 export type CalendarProvider = 'google' | 'apple' | 'outlook';
 
 export interface Organizer {
   id: string;
   name: string;
   logo_url: string | null;
+  color: string;
   created_at: string;
 }
 
@@ -29,7 +30,7 @@ export interface EventRow {
 }
 
 export interface EventWithOrganizer extends EventRow {
-  organizer: Pick<Organizer, 'id' | 'name' | 'logo_url'> | null;
+  organizer: Pick<Organizer, 'id' | 'name' | 'logo_url' | 'color'> | null;
 }
 
 /** Données minimales nécessaires à l'affichage d'une carte et à l'ajout à l'agenda. */

@@ -53,7 +53,7 @@ export default async function MembersPage() {
         <div className="mt-5 flex flex-col items-center gap-3">
           <Link
             href="/inscription"
-            className="inline-flex h-12 items-center justify-center rounded-full bg-gold-gradient px-8 text-[15px] font-semibold text-white shadow-gold transition hover:brightness-105 active:scale-[0.98]"
+            className="inline-flex h-12 items-center justify-center rounded-full bg-gold-gradient px-8 text-[15px] font-semibold text-white transition"
           >
             Créer ma fiche
           </Link>

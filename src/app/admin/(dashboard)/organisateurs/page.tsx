@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { PageHeader } from '@/components/admin/PageHeader';
-import { requireStaff } from '@/lib/auth';
+import { requireSection } from '@/lib/auth';
 import { getPrisma, toIsoRow } from '@/lib/prisma';
 import type { Organizer } from '@/types';
 import { OrganizersManager } from './OrganizersManager';
@@ -8,7 +8,7 @@ import { OrganizersManager } from './OrganizersManager';
 export const metadata: Metadata = { title: 'Organisateurs' };
 
 export default async function OrganizersPage() {
-  await requireStaff();
+  await requireSection('organisateurs');
   const prisma = getPrisma();
   if (!prisma) throw new Error('Base de données non configurée (DATABASE_URL).');
 

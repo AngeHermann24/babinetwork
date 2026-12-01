@@ -1,8 +1,19 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { SUPABASE_ANON_KEY, SUPABASE_URL, hasSupabaseEnv } from '@/lib/env';
+import { STAFF_ROLES, canAccess, type AdminSection } from '@/lib/roles';
+import type { Role } from '@/types';
 
 const PUBLIC_ADMIN_PATHS = ['/admin/login', '/admin/definir-mot-de-passe'];
+
+const SECTION_PATHS: Record<string, AdminSection> = {
+  '/admin/evenements': 'evenements',
+  '/admin/organisateurs': 'organisateurs',
+  '/admin/membres': 'membres',
+  '/admin/newsletter': 'newsletter',
+  '/admin/contenu': 'contenu',
+  '/admin/utilisateurs': 'utilisateurs',
+};
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -56,15 +67,17 @@ export async function updateSession(request: NextRequest) {
   }
 
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
-  const role = profile?.role as string | undefined;
+  const role = profile?.role as Role | undefined;
 
-  if (role !== 'admin' && role !== 'editor') {
+  if (!role || !STAFF_ROLES.includes(role)) {
     await supabase.auth.signOut();
     return redirectTo('/admin/login', { error: 'forbidden' });
   }
 
-  if (pathname.startsWith('/admin/utilisateurs') && role !== 'admin') {
-    return redirectTo('/admin', { error: 'admin-only' });
+  // Rôles à accès limité : chaque section du back-office a sa liste de rôles autorisés.
+  const sectionEntry = Object.entries(SECTION_PATHS).find(([prefix]) => pathname.startsWith(prefix));
+  if (sectionEntry && !canAccess(role, sectionEntry[1])) {
+    return redirectTo('/admin', { error: 'forbidden' });
   }
 
   return response;

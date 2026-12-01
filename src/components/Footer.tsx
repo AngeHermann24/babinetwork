@@ -42,7 +42,7 @@ export function Footer() {
             </p>
             <Link
               href="/inscription"
-              className="mt-5 inline-flex h-10 items-center justify-center rounded-full bg-gold-gradient px-6 text-[14px] font-semibold text-white shadow-gold transition hover:brightness-105 active:scale-[0.98]"
+              className="mt-5 inline-flex h-10 items-center justify-center rounded-full bg-gold-gradient px-6 text-[14px] font-semibold text-white transition"
             >
               Devenez membre
             </Link>

@@ -2,7 +2,7 @@
 
 import type { PrismaClient } from '@prisma/client';
 import { STORAGE_BUCKET } from '@/lib/env';
-import { UNAUTHORIZED, getCurrentStaff } from '@/lib/auth';
+import { UNAUTHORIZED, getSectionStaff } from '@/lib/auth';
 import { getPrisma } from '@/lib/prisma';
 import { dbErrorMessage, revalidatePublicPages } from '@/lib/revalidate';
 import { storagePathFromUrl } from '@/lib/utils';
@@ -12,7 +12,7 @@ import type { ActionResult } from '@/types';
 type SavedEvent = { id: string; slug: string };
 
 export async function saveEvent(id: string | null, input: EventFormValues): Promise<ActionResult<SavedEvent>> {
-  const staff = await getCurrentStaff();
+  const staff = await getSectionStaff('evenements');
   const prisma = getPrisma();
   if (!staff || !prisma) return UNAUTHORIZED;
   if (id && !uuidSchema.safeParse(id).success) return { ok: false, error: 'Identifiant invalide.' };
@@ -53,7 +53,7 @@ export async function saveEvent(id: string | null, input: EventFormValues): Prom
 }
 
 export async function setEventPublished(id: string, published: boolean): Promise<ActionResult> {
-  const staff = await getCurrentStaff();
+  const staff = await getSectionStaff('evenements');
   const prisma = getPrisma();
   if (!staff || !prisma) return UNAUTHORIZED;
   if (!uuidSchema.safeParse(id).success) return { ok: false, error: 'Identifiant invalide.' };
@@ -78,7 +78,7 @@ async function uniqueSlug(prisma: PrismaClient, base: string) {
 }
 
 export async function duplicateEvent(id: string): Promise<ActionResult<SavedEvent>> {
-  const staff = await getCurrentStaff();
+  const staff = await getSectionStaff('evenements');
   const prisma = getPrisma();
   if (!staff || !prisma) return UNAUTHORIZED;
   if (!uuidSchema.safeParse(id).success) return { ok: false, error: 'Identifiant invalide.' };
@@ -110,7 +110,7 @@ export async function duplicateEvent(id: string): Promise<ActionResult<SavedEven
 }
 
 export async function deleteEvent(id: string): Promise<ActionResult> {
-  const staff = await getCurrentStaff();
+  const staff = await getSectionStaff('evenements');
   const prisma = getPrisma();
   if (!staff || !prisma) return UNAUTHORIZED;
   if (!uuidSchema.safeParse(id).success) return { ok: false, error: 'Identifiant invalide.' };

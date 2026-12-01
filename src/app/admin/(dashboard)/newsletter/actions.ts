@@ -1,13 +1,13 @@
 'use server';
 
-import { UNAUTHORIZED, getCurrentStaff } from '@/lib/auth';
+import { UNAUTHORIZED, getSectionStaff } from '@/lib/auth';
 import { getPrisma } from '@/lib/prisma';
 import { dbErrorMessage } from '@/lib/revalidate';
 import { uuidSchema } from '@/lib/validation';
 import type { ActionResult } from '@/types';
 
 export async function deleteSubscriber(id: string): Promise<ActionResult> {
-  const staff = await getCurrentStaff();
+  const staff = await getSectionStaff('newsletter');
   const prisma = getPrisma();
   if (!staff || !prisma) return UNAUTHORIZED;
   if (!uuidSchema.safeParse(id).success) return { ok: false, error: 'Identifiant invalide.' };

@@ -18,6 +18,9 @@ import { deleteOrganizer, saveOrganizer } from './actions';
 
 type OrganizerWithCount = Organizer & { eventCount: number };
 
+/** Palette proposée pour distinguer les événements dans le calendrier. */
+const ORGANIZER_COLORS = ['#1E3A6E', '#B8860B', '#0F766E', '#7C3AED', '#BE185D', '#C2410C'];
+
 function OrganizerForm({ organizer, onDone }: { organizer: Organizer | null; onDone: () => void }) {
   const toast = useToast();
   const router = useRouter();
@@ -29,7 +32,7 @@ function OrganizerForm({ organizer, onDone }: { organizer: Organizer | null; onD
     formState: { errors, isSubmitting },
   } = useForm<OrganizerFormValues>({
     resolver: zodResolver(organizerSchema),
-    defaultValues: { name: organizer?.name ?? '', logo_url: organizer?.logo_url ?? '' },
+    defaultValues: { name: organizer?.name ?? '', logo_url: organizer?.logo_url ?? '', color: organizer?.color ?? '#1E3A6E' },
   });
 
   const onSubmit = async (values: OrganizerFormValues) => {
@@ -51,6 +54,38 @@ function OrganizerForm({ organizer, onDone }: { organizer: Organizer | null; onD
       <Field label="Nom" error={errors.name?.message} hint="Tel qu’affiché après « Organisé par » (ex. : la CGECI)." required>
         {(props) => <Input {...props} autoFocus {...register('name')} />}
       </Field>
+      <Controller
+        control={control}
+        name="color"
+        render={({ field, fieldState }) => (
+          <Field label="Couleur" error={fieldState.error?.message} hint="Couleur de l’organisateur dans le calendrier de l’agenda." required>
+            {(props) => (
+              <div className="flex items-center gap-3">
+                <input
+                  {...props}
+                  type="color"
+                  value={field.value}
+                  onChange={field.onChange}
+                  className="h-11 w-16 cursor-pointer rounded-xl border border-gray-300 bg-white p-1"
+                />
+                <span className="text-[13px] font-medium uppercase text-ink-muted">{field.value}</span>
+                <div className="flex gap-1.5">
+                  {ORGANIZER_COLORS.map((color) => (
+                    <button
+                      key={color}
+                      type="button"
+                      onClick={() => field.onChange(color)}
+                      aria-label={`Choisir la couleur ${color}`}
+                      className="h-7 w-7 rounded-full border border-black/10 transition hover:scale-110"
+                      style={{ backgroundColor: color }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+          </Field>
+        )}
+      />
       <Controller
         control={control}
         name="logo_url"
@@ -120,7 +155,14 @@ export function OrganizersManager({ organizers }: { organizers: OrganizerWithCou
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold text-navy">{organizer.name}</p>
+                <p className="flex items-center gap-2 truncate font-semibold text-navy">
+                  <span
+                    className="h-3 w-3 shrink-0 rounded-full border border-black/10"
+                    style={{ backgroundColor: organizer.color }}
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">{organizer.name}</span>
+                </p>
                 <p className="text-[12px] text-ink-muted">
                   {organizer.eventCount} événement{organizer.eventCount > 1 ? 's' : ''}
                 </p>

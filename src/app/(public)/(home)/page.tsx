@@ -65,7 +65,7 @@ export default async function HomePage() {
           <div className="mt-5 flex flex-col items-center gap-3">
             <Link
               href="/inscription"
-              className="inline-flex h-12 items-center justify-center rounded-full bg-gold-gradient px-8 text-[15px] font-semibold text-white shadow-gold transition hover:brightness-105 active:scale-[0.98]"
+              className="inline-flex h-12 items-center justify-center rounded-full bg-gold-gradient px-8 text-[15px] font-semibold text-white transition"
             >
               Créer ma fiche
             </Link>
@@ -82,14 +82,19 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="mt-6 px-4 md:mx-auto md:mt-8 md:max-w-6xl md:px-8" aria-labelledby="newsletter-title">
-        <div className="rounded-3xl bg-navy px-6 py-8 text-center">
-          <h2 id="newsletter-title" className="text-[19px] font-bold text-white">
-            Rejoignez notre liste de diffusion
-          </h2>
-          <p className="mx-auto mt-2 max-w-md text-[14px] leading-relaxed text-white/70">
-            Recevez les prochains événements networking d’Abidjan directement par e-mail.
-          </p>
+      <section className="mt-6 px-4 md:mx-auto md:mt-10 md:max-w-6xl md:px-8" aria-labelledby="newsletter-title">
+        <div className="grid gap-8 rounded-3xl bg-navy-dark px-6 py-8 md:grid-cols-2 md:items-center md:gap-12 md:px-12 md:py-12">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-gold-light">
+              Newsletter
+            </p>
+            <h2 id="newsletter-title" className="mt-3 text-[22px] font-bold text-white md:text-[28px]">
+              Rejoignez notre liste de diffusion
+            </h2>
+            <p className="mt-2 max-w-md text-[14px] leading-relaxed text-white/65">
+              Actualités, événements et opportunités du réseau, directement dans votre boîte mail.
+            </p>
+          </div>
           <NewsletterForm />
         </div>
       </section>

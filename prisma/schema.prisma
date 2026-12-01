@@ -16,10 +16,19 @@ model Organizer {
   id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name       String
   logo_url   String?
+  color      String   @default("#1E3A6E")
   created_at DateTime @default(now()) @db.Timestamptz(6)
   events     Event[]
 
   @@map("organizers")
+}
+
+model SiteContent {
+  key        String   @id
+  value      String   @default("")
+  updated_at DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("site_content")
 }
 
 model Event {
