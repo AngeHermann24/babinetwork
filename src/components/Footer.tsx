@@ -2,6 +2,8 @@ import { Mail, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import { Logo } from '@/components/Logo';
 import { SocialLinks } from '@/components/SocialLinks';
+import { FOOTER_KEYS, contentText } from '@/lib/content';
+import { getSiteContent } from '@/lib/content-server';
 import { WHATSAPP_GROUP_URL } from '@/lib/socials';
 
 const COMMUNITY_LINKS = [
@@ -29,7 +31,8 @@ function FooterColumn({ title, children }: { title: string; children: React.Reac
 const linkClass = 'text-ink-muted transition hover:text-navy hover:underline hover:decoration-gold/60 hover:underline-offset-4';
 
 /** Pied de page du site : colonnes de navigation, contact, réseaux sociaux et copyright. */
-export function Footer() {
+export async function Footer() {
+  const stored = await getSiteContent(FOOTER_KEYS);
   return (
     <footer className="border-t border-gold/10 px-6 py-10 md:py-14">
       <div className="mx-auto max-w-6xl">
@@ -37,8 +40,7 @@ export function Footer() {
           <div>
             <Logo compact />
             <p className="mt-4 max-w-xs text-[13.5px] leading-relaxed text-ink-muted">
-              La communauté dédiée au networking, aux rencontres professionnelles et au partage
-              d’opportunités à Abidjan.
+              {contentText(stored, 'footer_description')}
             </p>
             <Link
               href="/inscription"

@@ -4,6 +4,8 @@ import { EmptyState } from '@/components/EmptyState';
 import { Header } from '@/components/Header';
 import { MemberCard } from '@/components/MemberCard';
 import { NewsletterForm } from '@/components/NewsletterForm';
+import { CONTENT_DEFAULTS, HOME_KEYS, contentText } from '@/lib/content';
+import { getSiteContent } from '@/lib/content-server';
 import { getUpcomingEvents } from '@/lib/events';
 import { getPublicMembers } from '@/lib/members';
 
@@ -12,11 +14,20 @@ import { getPublicMembers } from '@/lib/members';
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const [events, members] = await Promise.all([getUpcomingEvents(), getPublicMembers(6)]);
+  const [events, members, stored] = await Promise.all([
+    getUpcomingEvents(),
+    getPublicMembers(6),
+    getSiteContent(HOME_KEYS),
+  ]);
 
   return (
     <main className="pb-10 md:pb-16">
-      <Header />
+      <Header
+        eyebrow={contentText(stored, 'home_eyebrow')}
+        title={contentText(stored, 'home_title')}
+        accent={stored.home_title_accent ?? CONTENT_DEFAULTS.home_title_accent}
+        description={contentText(stored, 'home_description')}
+      />
 
       <section
         id="evenements"

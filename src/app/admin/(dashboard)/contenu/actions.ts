@@ -2,26 +2,26 @@
 
 import { revalidatePath } from 'next/cache';
 import { UNAUTHORIZED, getSectionStaff } from '@/lib/auth';
-import { APROPOS_KEYS } from '@/lib/content';
+import { CONTENT_KEYS } from '@/lib/content';
 import { getPrisma } from '@/lib/prisma';
 import { dbErrorMessage } from '@/lib/revalidate';
-import { aproposSchema, fieldErrorsFrom, type AproposFormValues } from '@/lib/validation';
+import { contentSchema, fieldErrorsFrom, type ContentFormValues } from '@/lib/validation';
 import type { ActionResult } from '@/types';
 
-/** Enregistre les textes de la page « À propos » (clé/valeur dans site_content). */
-export async function saveApropos(input: AproposFormValues): Promise<ActionResult> {
+/** Enregistre les textes éditables du site (clé/valeur dans site_content). */
+export async function saveSiteContent(input: ContentFormValues): Promise<ActionResult> {
   const staff = await getSectionStaff('contenu');
   const prisma = getPrisma();
   if (!staff || !prisma) return UNAUTHORIZED;
 
-  const parsed = aproposSchema.safeParse(input);
+  const parsed = contentSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: 'Veuillez corriger les champs en erreur.', fieldErrors: fieldErrorsFrom(parsed.error) };
   }
 
   try {
     await prisma.$transaction(
-      APROPOS_KEYS.map((key) =>
+      CONTENT_KEYS.map((key) =>
         prisma.siteContent.upsert({
           where: { key },
           create: { key, value: parsed.data[key] },
@@ -33,6 +33,7 @@ export async function saveApropos(input: AproposFormValues): Promise<ActionResul
     return { ok: false, error: dbErrorMessage(error as { code?: string; message: string }) };
   }
 
-  revalidatePath('/a-propos');
+  // Le texte du pied de page et l'en-tête sont communs à toutes les pages publiques.
+  revalidatePath('/', 'layout');
   return { ok: true };
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { APROPOS_DEFAULTS, APROPOS_KEYS, getSiteContent } from '@/lib/content';
+import { APROPOS_KEYS, contentText } from '@/lib/content';
+import { getSiteContent } from '@/lib/content-server';
 
 export const metadata: Metadata = {
   title: 'À propos',
@@ -11,8 +12,7 @@ export const revalidate = 300;
 
 export default async function AboutPage() {
   const stored = await getSiteContent(APROPOS_KEYS);
-  const text = (key: (typeof APROPOS_KEYS)[number]) =>
-    stored[key]?.trim() ? stored[key] : APROPOS_DEFAULTS[key];
+  const text = (key: (typeof APROPOS_KEYS)[number]) => contentText(stored, key);
   const points = text('apropos_points').split('\n').map((line) => line.trim()).filter(Boolean);
 
   return (

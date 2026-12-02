@@ -61,23 +61,69 @@ export function ProviderChart({ data }: { data: Record<CalendarProvider, number>
   );
 }
 
-export function TopEventsChart({ data }: { data: Array<{ title: string; calendar: number; registration: number }> }) {
-  const chartData = data.map((d) => ({ ...d, label: d.title.length > 22 ? `${d.title.slice(0, 21)}…` : d.title }));
+const WRAP_LIMIT = 20;
 
+function wrapTitle(title: string): string[] {
+  const lines: string[] = [];
+  let line = '';
+  for (const word of title.split(' ')) {
+    const candidate = line ? `${line} ${word}` : word;
+    if (candidate.length > WRAP_LIMIT && line) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = candidate;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+/** Libellé de l'axe vertical : titre complet réparti sur plusieurs lignes. */
+function EventTick({ x, y, payload }: { x: number; y: number; payload: { value: string } }) {
+  const lines = wrapTitle(payload.value).slice(0, 3);
+  const offset = ((lines.length - 1) * 13) / 2;
   return (
-    <div className="h-64 w-full" role="img" aria-label="Graphique des 5 événements les plus populaires">
+    <g transform={`translate(${x},${y})`}>
+      {lines.map((line, index) => (
+        <text
+          key={index}
+          x={0}
+          y={index * 13 - offset}
+          dy="0.35em"
+          textAnchor="end"
+          fontSize={11.5}
+          fill="#1F2937"
+        >
+          {line}
+        </text>
+      ))}
+    </g>
+  );
+}
+
+export function TopEventsChart({ data }: { data: Array<{ title: string; calendar: number; registration: number }> }) {
+  return (
+    <div className="h-72 w-full" role="img" aria-label="Graphique des 5 événements les plus populaires">
       <ResponsiveContainer>
-        <BarChart data={chartData} layout="vertical" margin={{ top: 0, right: 12, bottom: 0, left: 0 }} barSize={14}>
+        <BarChart data={data} layout="vertical" margin={{ top: 0, right: 12, bottom: 0, left: 0 }} barSize={11} barGap={3}>
           <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: '#6B7280' }} axisLine={false} tickLine={false} />
-          <YAxis type="category" dataKey="label" width={150} tick={{ fontSize: 12, fill: '#1F2937' }} axisLine={false} tickLine={false} />
+          <YAxis
+            type="category"
+            dataKey="title"
+            width={170}
+            interval={0}
+            tick={EventTick}
+            axisLine={false}
+            tickLine={false}
+          />
           <Tooltip
             cursor={{ fill: '#FBF3E0' }}
-            labelFormatter={(_, payload) => payload?.[0]?.payload?.title ?? ''}
             formatter={(value: number, name: string) => [numberFormat.format(value), name]}
           />
           <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
-          <Bar dataKey="calendar" name="Ajouts à l’agenda" stackId="a" fill="#B8860B" radius={[0, 0, 0, 0]} />
-          <Bar dataKey="registration" name="Clics « S’inscrire »" stackId="a" fill="#1E3A6E" radius={[0, 6, 6, 0]} />
+          <Bar dataKey="calendar" name="Ajouts à l’agenda" fill="#B8860B" radius={[0, 4, 4, 0]} />
+          <Bar dataKey="registration" name="Clics « S’inscrire »" fill="#1E3A6E" radius={[0, 4, 4, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>

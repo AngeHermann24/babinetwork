@@ -119,25 +119,25 @@ export const inviteSchema = z.object({
 
 /* --------------------------------- Contenu ---------------------------------- */
 
-export const aproposSchema = z.object({
-  apropos_intro: z
+const contentField = (label: string, max: number) =>
+  z
     .string()
     .trim()
-    .min(10, 'L’introduction doit contenir au moins 10 caractères')
-    .max(1200, 'L’introduction ne doit pas dépasser 1200 caractères'),
-  apropos_points: z
-    .string()
-    .trim()
-    .min(10, 'La liste doit contenir au moins 10 caractères')
-    .max(3000, 'La liste ne doit pas dépasser 3000 caractères'),
-  apropos_outro: z
-    .string()
-    .trim()
-    .min(10, 'La conclusion doit contenir au moins 10 caractères')
-    .max(1200, 'La conclusion ne doit pas dépasser 1200 caractères'),
+    .min(10, `${label} doit contenir au moins 10 caractères`)
+    .max(max, `${label} ne doit pas dépasser ${max} caractères`);
+
+export const contentSchema = z.object({
+  home_eyebrow: contentField('Le sur-titre', 160),
+  home_title: contentField('Le titre', 200),
+  home_title_accent: z.string().trim().max(80, 'L’accent ne doit pas dépasser 80 caractères'),
+  home_description: contentField('La description', 600),
+  apropos_intro: contentField('L’introduction', 1200),
+  apropos_points: contentField('La liste', 3000),
+  apropos_outro: contentField('La conclusion', 1200),
+  footer_description: contentField('Le texte du pied de page', 400),
 });
 
-export type AproposFormValues = z.infer<typeof aproposSchema>;
+export type ContentFormValues = z.infer<typeof contentSchema>;
 
 export const uuidSchema = z.string().regex(UUID_RE, 'Identifiant invalide');
 
