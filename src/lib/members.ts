@@ -16,15 +16,15 @@ const publicMemberSelect = {
 /** Sans base configurée (DATABASE_URL absent) : données de démo (dev et déploiements de démonstration). */
 const fallbackMembers = () => getDemoMembers();
 
-/** Membres visibles et non bloqués, ordre alphabétique (limité éventuellement pour l'aperçu d'accueil). */
-export async function getPublicMembers(limit?: number): Promise<PublicMember[]> {
+/** Membres visibles et non bloqués, ordre alphabétique par défaut ou plus récents d'abord. */
+export async function getPublicMembers(limit?: number, order: 'name' | 'recent' = 'name'): Promise<PublicMember[]> {
   const prisma = getPrisma();
   if (!prisma) return fallbackMembers().slice(0, limit ?? Number.MAX_SAFE_INTEGER);
 
   const rows = await prisma.member.findMany({
     select: publicMemberSelect,
     where: { is_visible: true, is_blocked: false },
-    orderBy: { full_name: 'asc' },
+    orderBy: order === 'recent' ? { created_at: 'desc' } : { full_name: 'asc' },
     ...(limit ? { take: limit } : {}),
   });
   return rows.map((row) => toIsoRow(row) as unknown as PublicMember);

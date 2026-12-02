@@ -16,7 +16,7 @@ export const revalidate = 300;
 export default async function HomePage() {
   const [events, members, stored] = await Promise.all([
     getUpcomingEvents(),
-    getPublicMembers(6),
+    getPublicMembers(3, 'recent'),
     getSiteContent(HOME_KEYS),
   ]);
 
