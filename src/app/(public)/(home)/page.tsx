@@ -46,7 +46,7 @@ export default async function HomePage() {
         <section className="mt-8 px-4 md:mx-auto md:mt-10 md:max-w-6xl md:px-8" aria-labelledby="membres-title">
           <div className="mb-4 flex items-end justify-between gap-4 md:mb-5">
             <h2 id="membres-title" className="text-[19px] font-bold text-navy md:text-[24px]">
-              La communauté
+              Ils nous ont rejoints
             </h2>
             <Link
               href="/membres"
