@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { EmptyState } from '@/components/EmptyState';
-import { MemberCard } from '@/components/MemberCard';
 import { getPublicMembers } from '@/lib/members';
+import { MembersDirectory } from './MembersDirectory';
 
 export const metadata: Metadata = {
   title: 'Annuaire des membres',
@@ -29,13 +29,7 @@ export default async function MembersPage() {
       </div>
 
       {members.length > 0 ? (
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2 md:mt-12 lg:grid-cols-3" aria-label="Membres">
-          {members.map((member) => (
-            <li key={member.id} className="flex">
-              <MemberCard member={member} />
-            </li>
-          ))}
-        </ul>
+        <MembersDirectory members={members} />
       ) : (
         <div className="mt-8">
           <EmptyState

@@ -1,4 +1,4 @@
-import { MessageCircle } from 'lucide-react';
+import { WhatsAppLogo } from '@/components/icons/WhatsAppLogo';
 import { WHATSAPP_GROUP_URL } from '@/lib/socials';
 import { cn } from '@/lib/utils';
 
@@ -15,7 +15,7 @@ export function JoinButton({ className }: { className?: string }) {
       )}
       aria-label="Nous rejoindre sur WhatsApp (ouvre un nouvel onglet)"
     >
-      <MessageCircle className="h-5 w-5" strokeWidth={2.1} aria-hidden="true" />
+      <WhatsAppLogo className="h-5 w-5" />
       Nous rejoindre
     </a>
   );

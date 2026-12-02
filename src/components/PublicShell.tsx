@@ -37,10 +37,10 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
             </Link>
             <MemberNavLink className="rounded-full px-4 py-2 text-[14px] font-semibold text-navy transition hover:bg-cream" />
             <Link
-              href="/inscription"
+              href="/connexion"
               className="inline-flex h-10 items-center justify-center rounded-full bg-gold-gradient px-5 text-[14px] font-semibold text-white transition"
             >
-              S’inscrire
+              Se connecter
             </Link>
             <SocialLinks className="mx-1" iconClassName="h-4 w-4" linkClassName="h-8 w-8" />
           </div>
