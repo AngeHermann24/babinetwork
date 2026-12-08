@@ -25,8 +25,9 @@ export const metadata: Metadata = {
     siteName: 'Babi network',
     title: "Babi network – L'agenda networking",
     description: 'Abidjan • Prochains événements networking',
+    images: [{ url: '/images/og-image.png', width: 1200, height: 630, alt: 'Babi network' }],
   },
-  twitter: { card: 'summary_large_image' },
+  twitter: { card: 'summary_large_image', images: ['/images/og-image.png'] },
   icons: { icon: '/icon.png' },
 };
 
